@@ -1,0 +1,97 @@
+import type { Doc, DocType } from '../types'
+
+export const DOC_TYPES: { id: DocType; label: string; short: string }[] = [
+  { id: 'invoice', label: 'Invoice', short: 'Invoice' },
+  { id: 'quote', label: 'Quote', short: 'Quote' },
+  { id: 'receipt', label: 'Receipt', short: 'Receipt' },
+  { id: 'credit', label: 'Credit Note', short: 'Credit' },
+]
+
+export const docLabel = (t: DocType) => DOC_TYPES.find((d) => d.id === t)!.label
+
+export const CURRENCIES = [
+  'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'JPY', 'CNY', 'INR', 'SGD', 'HKD',
+  'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'ZAR', 'NGN', 'KES', 'GHS', 'EGP', 'AED', 'SAR',
+  'BRL', 'MXN', 'ARS', 'COP', 'CLP', 'PHP', 'IDR', 'MYR', 'THB', 'VND', 'PKR', 'BDT',
+  'KRW', 'TRY', 'ILS',
+]
+
+export const LOCALES: { id: string; label: string }[] = [
+  { id: 'en-US', label: 'English (US) · 12/31/2026' },
+  { id: 'en-GB', label: 'English (UK) · 31/12/2026' },
+  { id: 'en-CA', label: 'English (Canada)' },
+  { id: 'en-AU', label: 'English (Australia)' },
+  { id: 'en-IN', label: 'English (India) · 1,00,000' },
+  { id: 'de-DE', label: 'Deutsch · 1.000,00' },
+  { id: 'fr-FR', label: 'Français · 1 000,00' },
+  { id: 'es-ES', label: 'Español' },
+  { id: 'it-IT', label: 'Italiano' },
+  { id: 'nl-NL', label: 'Nederlands' },
+  { id: 'pt-BR', label: 'Português (Brasil)' },
+  { id: 'ja-JP', label: '日本語' },
+]
+
+export function money(n: number, currency: string, locale: string) {
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(n || 0)
+  } catch {
+    return `${currency} ${(n || 0).toFixed(2)}`
+  }
+}
+
+export function fmtDate(iso: string, locale: string) {
+  if (!iso) return ''
+  const d = new Date(iso + 'T00:00:00')
+  if (isNaN(d.getTime())) return iso
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d)
+  } catch {
+    return iso
+  }
+}
+
+export const today = () => toISO(new Date())
+export const toISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export function addDays(iso: string, days: number) {
+  const d = new Date(iso + 'T00:00:00')
+  d.setDate(d.getDate() + days)
+  return toISO(d)
+}
+
+const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+
+export function totals(doc: Doc) {
+  const subtotal = round(doc.items.reduce((s, i) => s + (i.qty || 0) * (i.rate || 0), 0))
+  const discountAmt = round(
+    doc.discountType === 'percent' ? (subtotal * (doc.discount || 0)) / 100 : doc.discount || 0,
+  )
+  const taxable = Math.max(0, subtotal - discountAmt)
+  const tax = round((taxable * (doc.taxRate || 0)) / 100)
+  const total = round(taxable + tax + (doc.shipping || 0))
+  const paid = doc.type === 'receipt' ? total : round(doc.amountPaid || 0)
+  const due = round(total - paid)
+  return { subtotal, discountAmt, tax, total, paid, due }
+}
+
+export type EffectiveStatus = 'draft' | 'sent' | 'paid' | 'overdue'
+export function effectiveStatus(doc: Doc): EffectiveStatus {
+  if (doc.type === 'receipt') return 'paid'
+  if (doc.status === 'paid') return 'paid'
+  if (doc.type === 'invoice' && doc.status === 'sent' && doc.dueDate && doc.dueDate < today()) return 'overdue'
+  return doc.status
+}
+
+/** Returns rgba() for a hex color at the given alpha. */
+export function tint(hex: string, alpha: number) {
+  const h = hex.replace('#', '')
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+  const n = parseInt(full, 16)
+  if (isNaN(n)) return `rgba(0,0,0,${alpha})`
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
+}
+
+export const uid = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2) + Date.now().toString(36)
