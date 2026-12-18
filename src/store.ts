@@ -280,6 +280,18 @@ export const useStore = create<State>()(
           profile: normalizeProfile(s.profile),
         } as State
       },
+      // Always fill in missing fields, even when the saved version number matches, so older data never breaks a page.
+      merge: (persisted, current) => {
+        const s = (persisted ?? {}) as Partial<State>
+        return {
+          ...current,
+          ...s,
+          docs: Array.isArray(s.docs) ? s.docs.map(normalizeDoc) : current.docs,
+          clients: Array.isArray(s.clients) ? s.clients : current.clients,
+          catalog: Array.isArray(s.catalog) ? s.catalog : current.catalog,
+          profile: normalizeProfile(s.profile),
+        }
+      },
       onRehydrateStorage: () => (state) => {
         if (state) document.documentElement.classList.toggle('dark', state.dark)
       },

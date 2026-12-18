@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import '@fontsource-variable/inter'
 import '@fontsource/fraunces/500.css'
 import '@fontsource/fraunces/700.css'
@@ -14,7 +15,9 @@ upgradeHashLink()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )
 
