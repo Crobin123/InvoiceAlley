@@ -19,7 +19,8 @@ const to = {
 
 /** Example document used for previews in the gallery and guides. */
 export function sampleDoc(p: Partial<Preset> & { design?: TemplateId }): Doc {
-  const issue = today()
+  // Pre-rendered pages use a fixed date so their content only changes when the site does; browsers show today.
+  const issue = typeof window === 'undefined' ? '2026-01-15' : today()
   const type = p.type ?? 'invoice'
   return {
     id: 'sample',

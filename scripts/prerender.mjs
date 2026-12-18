@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import crypto from 'node:crypto'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
@@ -40,12 +41,17 @@ function page(urlPath) {
 }
 
 let count = 0
+// A fingerprint of each public page's content, so a deploy can tell search engines (IndexNow) which pages changed.
+const fingerprints = {}
 for (const r of allRoutes()) {
   const out = path.join(dist, r.path, 'index.html')
   fs.mkdirSync(path.dirname(out), { recursive: true })
+  const { html, meta } = render(r.path)
+  if (r.sitemap) fingerprints[r.path] = crypto.createHash('sha256').update(meta.title + meta.description + JSON.stringify(meta.jsonLd) + html).digest('hex').slice(0, 16)
   fs.writeFileSync(out, page(r.path))
   count++
 }
+fs.writeFileSync(path.join(dist, 'indexnow-state.json'), JSON.stringify(fingerprints, null, 1))
 // GitHub Pages serves 404.html for unknown addresses.
 fs.writeFileSync(path.join(dist, '404.html'), page('/this-page-does-not-exist/'))
 
@@ -66,7 +72,7 @@ const walk = (dir) => {
     if (f.isDirectory()) walk(full)
     else {
       const rel = '/' + path.relative(dist, full).split(path.sep).join('/')
-      if (/\.(woff2?|map)$/.test(rel) || /^\/(sw\.js|404\.html|og-image\.png|robots\.txt|sitemap\.xml)$/.test(rel)) continue
+      if (/\.(woff2?|map)$/.test(rel) || /^\/(sw\.js|404\.html|og-image\.png|robots\.txt|sitemap\.xml|indexnow-state\.json|[0-9a-f]{32}\.txt)$/.test(rel)) continue
       if (rel.endsWith('/index.html')) precache.push(rel.slice(0, -'index.html'.length))
       else precache.push(rel)
     }

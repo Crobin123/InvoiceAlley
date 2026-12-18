@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      notify_all:
+        description: Tell search engines (IndexNow) about every page, not only changed ones
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      indexnow: ${{ steps.indexnow.outputs.body }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +32,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - id: indexnow
+        name: Find new or changed pages for IndexNow
+        continue-on-error: true
+        run: |
+          node scripts/indexnow.mjs "$RUNNER_TEMP/indexnow.json" ${{ inputs.notify_all && '--all' || '' }}
+          if [ -f "$RUNNER_TEMP/indexnow.json" ]; then echo "body=$(cat "$RUNNER_TEMP/indexnow.json")" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -38,3 +51,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Tell search engines about new or changed pages (IndexNow)
+        if: needs.build.outputs.indexnow != ''
+        continue-on-error: true
+        env:
+          BODY: ${{ needs.build.outputs.indexnow }}
+        run: |
+          KEY_URL=$(echo "$BODY" | jq -r .keyLocation)
+          KEY=$(echo "$BODY" | jq -r .key)
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            [ "$(curl -fsS "$KEY_URL?v=$i" || true)" = "$KEY" ] && break
+            echo "Waiting for the key file to go live..."; sleep 15
+          done
+          curl -sS -o /dev/stderr -w "IndexNow answered HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data "$BODY"
