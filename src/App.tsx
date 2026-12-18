@@ -171,7 +171,7 @@ export default function App() {
         {view === 'library' && <Library />}
         {view === 'guides' && <Guides slug={route.slug} actions={actions} />}
         {view === 'settings' && <Settings />}
-        {(view === 'privacy' || view === 'terms') && <Legal page={view} />}
+        {(view === 'privacy' || view === 'terms' || view === 'contact') && <Legal page={view} />}
         {view === 'notfound' && <NotFound />}
       </main>
 
@@ -182,6 +182,7 @@ export default function App() {
           <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.guide('faq')}>FAQ</Link>
           <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.privacy}>Privacy Policy</Link>
           <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.terms}>Terms of Use</Link>
+          <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.contact}>Contact</Link>
         </nav>
         InvoiceAlley is free forever · No sign-up · No watermark · Your data never leaves your browser
       </footer>

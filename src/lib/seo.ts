@@ -112,6 +112,20 @@ export function pageMeta(route: Route): PageMeta {
       return { title: `Privacy Policy | ${BRAND}`, description: 'How InvoiceAlley handles your information: everything stays in your browser, with no accounts and no tracking.', path: paths.privacy, jsonLd: [] }
     case 'terms':
       return { title: `Terms of Use | ${BRAND}`, description: 'The terms for using InvoiceAlley, the free online invoice generator.', path: paths.terms, jsonLd: [] }
+    case 'contact':
+      return {
+        title: `Contact Us | ${BRAND}`,
+        description: 'Questions, ideas or problems with InvoiceAlley, the free invoice generator? Email our support team.',
+        path: paths.contact,
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'ContactPage',
+            name: 'Contact InvoiceAlley',
+            url: SITE + paths.contact,
+          },
+        ],
+      }
     case 'documents':
       return { title: `My Documents | ${BRAND}`, description: 'Your saved invoices and documents.', path: paths.documents, noindex: true, jsonLd: [] }
     case 'library':
@@ -139,6 +153,7 @@ export function allRoutes(): { path: string; sitemap: boolean; priority: string 
     ...ARTICLES.map((a) => ({ path: paths.guide(a.slug), sitemap: true, priority: '0.6' })),
     { path: paths.privacy, sitemap: true, priority: '0.3' },
     { path: paths.terms, sitemap: true, priority: '0.3' },
+    { path: paths.contact, sitemap: true, priority: '0.4' },
     { path: paths.documents, sitemap: false, priority: '0' },
     { path: paths.library, sitemap: false, priority: '0' },
     { path: paths.settings, sitemap: false, priority: '0' },

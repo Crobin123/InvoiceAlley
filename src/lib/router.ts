@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
  * find and index every page, unlike the old "#/" addresses.
  */
 export type View =
-  | 'editor' | 'templates' | 'template' | 'documents' | 'library' | 'guides' | 'settings' | 'privacy' | 'terms' | 'notfound'
+  | 'editor' | 'templates' | 'template' | 'documents' | 'library' | 'guides' | 'settings' | 'privacy' | 'terms' | 'contact' | 'notfound'
 
 export interface Route {
   view: View
@@ -23,6 +23,7 @@ export const paths = {
   settings: '/settings/',
   privacy: '/privacy/',
   terms: '/terms/',
+  contact: '/contact/',
 }
 
 let serverPath = '/'
@@ -81,6 +82,8 @@ export function parsePath(pathname: string): Route {
       return { view: 'privacy' }
     case 'terms':
       return { view: 'terms' }
+    case 'contact':
+      return { view: 'contact' }
     case 'index.html':
       return { view: 'editor' }
     default:

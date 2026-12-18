@@ -513,6 +513,7 @@ export const FAQ: [string, string][] = [
   ['Can my clients pay online from the invoice?', 'Yes. Add your PayPal, Venmo, Stripe or other payment link in "Notes & payment". It appears as a clickable link and a QR code clients can scan. Payments go directly to you.'],
   ['Does it work offline?', 'Yes. After your first visit, InvoiceAlley works without an internet connection. You can also install it as an app with the "Install app" button, or "Add to Home Screen" on your phone.'],
   ['Can I copy or search the text in the PDF?', 'Yes. PDFs include a hidden text layer, so you can select, copy and search the text. Some characters in Asian, Hindi, Cyrillic, Polish and Turkish text can only be selected if you use Print → Save as PDF instead.'],
+  ['How can I contact you?', 'Email our support team. You will find the address on the Contact page, linked at the bottom of every page. We read every message, including ideas for new features and templates.'],
   ['Is there a dark mode?', 'Yes, two in fact. The moon/sun button at the top switches the whole app to dark mode (it follows your device setting by default), and the Midnight design gives you a dark invoice.'],
 ]
 
