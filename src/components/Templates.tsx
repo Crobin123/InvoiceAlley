@@ -4,6 +4,7 @@ import { CATEGORIES, PRESETS, type Preset } from '../lib/presets'
 import { docLabel } from '../lib/format'
 import { sampleDoc } from '../lib/sample'
 import Thumb from './Thumb'
+import { PrivacyNotice } from './ui'
 
 export default function Templates({ onUse, onGuide }: { onUse: (p: Preset) => void; onGuide: () => void }) {
   const [cat, setCat] = useState<string>('All')
@@ -23,6 +24,10 @@ export default function Templates({ onUse, onGuide }: { onUse: (p: Preset) => vo
         <button className="btn-outline" onClick={onGuide}>
           <BookOpen size={16} /> Every template explained
         </button>
+      </div>
+
+      <div className="mb-6">
+        <PrivacyNotice />
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2">

@@ -103,3 +103,20 @@ export const uid = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2) + Date.now().toString(36)
+
+/**
+ * Adds dashes to phone numbers as they are typed: 4415257896 → 441-525-7896,
+ * 14415257896 → 1-441-525-7896. International numbers starting with "+" and
+ * unusual lengths are left as typed, so nobody's number gets mangled.
+ */
+export function formatPhone(next: string, prev = ''): string {
+  if (/^\s*\+/.test(next) || /[a-z]/i.test(next)) return next // international or extension: keep as typed
+  let digits = next.replace(/\D/g, '')
+  // Backspacing over a dash removes the digit before it instead of getting stuck.
+  if (next.length < prev.length && digits === prev.replace(/\D/g, '')) digits = digits.slice(0, -1)
+  if (digits.length === 11 && digits[0] === '1') return `1-${digits.slice(1, 4)}-${digits.slice(4, 7)}-${digits.slice(7)}`
+  if (digits.length > 10) return next.replace(/[^\d\s()+-]/g, '')
+  if (digits.length > 6) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`
+  if (digits.length > 3) return `${digits.slice(0, 3)}-${digits.slice(3)}`
+  return digits
+}

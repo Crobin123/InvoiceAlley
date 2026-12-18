@@ -7,7 +7,7 @@ import SignaturePad from './SignaturePad'
 import { COLUMN_OPTIONS, LANGUAGES, columnLabels, strings } from '../lib/i18n'
 import type { Doc, DocType, LineItem, Party, TemplateId } from '../types'
 import { useStore } from '../store'
-import { CURRENCIES, DOC_TYPES, LOCALES, hasSecondDate, isOffer, money, totals, uid } from '../lib/format'
+import { CURRENCIES, DOC_TYPES, LOCALES, formatPhone, hasSecondDate, isOffer, money, totals, uid } from '../lib/format'
 import { readLogo } from '../lib/pdf'
 import { Field, NumberInput, Section, toast } from './ui'
 
@@ -463,7 +463,15 @@ export function PartyFields({
         <input className="input" type="email" value={party.email} onChange={(e) => onChange({ email: e.target.value })} />
       </Field>
       <Field label="Phone">
-        <input className="input" value={party.phone} onChange={(e) => onChange({ phone: e.target.value })} />
+        <input
+          className="input"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="555-123-4567 or +44 20 7946 0958"
+          value={party.phone}
+          onChange={(e) => onChange({ phone: formatPhone(e.target.value, party.phone) })}
+        />
       </Field>
       <Field label="Address" className="sm:col-span-2">
         <textarea rows={2} className="input" value={party.address} onChange={(e) => onChange({ address: e.target.value })} />

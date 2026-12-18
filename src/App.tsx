@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   BookOpen, ChevronDown, Download, Eye, FileText, LayoutTemplate, Loader2, Moon, Pencil, Plus, Printer,
-  Settings as Cog, Sparkles, Sun, Users, X,
+  Lock, Settings as Cog, Sparkles, Sun, Users, X,
 } from 'lucide-react'
 import { useStore } from './store'
 import { DOC_TYPES, docLabel } from './lib/format'
@@ -64,7 +64,7 @@ export default function App() {
     (p: Preset) => {
       applyPreset(p)
       go('editor')
-      toast(`${p.name} loaded. Replace the example text with your own.`)
+      toast(`${p.name} loaded. Replace the examples with your own details. They stay private on this device.`)
     },
     [applyPreset, go],
   )
@@ -266,7 +266,10 @@ function EditorView({ doc, go }: { doc: Doc; go: (r: string) => void }) {
               <Pencil size={16} /> Edit
             </button>
             <div className="hidden text-sm text-stone-500 lg:block">
-              <span className="font-medium text-stone-800 dark:text-stone-200">Live preview</span> · saved automatically
+              <span className="font-medium text-stone-800 dark:text-stone-200">Live preview</span>
+              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800 ring-1 ring-brand-500/30 dark:bg-brand-800/20 dark:text-brand-100">
+                <Lock size={12} /> Saved privately on this device only
+              </span>
             </div>
             {actions}
           </div>

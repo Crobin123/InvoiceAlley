@@ -6,6 +6,7 @@ import { LANGUAGES } from '../lib/i18n'
 import { sampleDoc } from '../lib/sample'
 import { TEMPLATES } from './Editor'
 import Thumb from './Thumb'
+import { PrivacyNotice } from './ui'
 
 export interface GuideActions {
   go: (route: string) => void
@@ -146,7 +147,13 @@ export const ARTICLES: Article[] = [
           for consultants or <B>Qty × Unit price</B> for products), adds example line items and fills in notes and terms that suit
           that type of business. Replace the example text and prices with your own, and you're done.
         </P>
-        <P>Your business details, logo, payment details and signature are always kept from your settings.</P>
+        <P>
+          When you use a template, your saved business details, logo, payment details and signature from Settings are filled in
+          for you automatically.
+        </P>
+        <div className="mt-5">
+          <PrivacyNotice />
+        </div>
         <div className="mt-6 flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
             <a key={c} href={`#cat-${slugify(c)}`} className="rounded-full bg-white px-3 py-1 text-sm text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300 dark:bg-stone-900 dark:text-stone-200 dark:ring-stone-700" onClick={(e) => { e.preventDefault(); document.getElementById(`cat-${slugify(c)}`)?.scrollIntoView({ behavior: 'smooth' }) }}>
