@@ -49,6 +49,8 @@ export function sampleDoc(p: Partial<Preset> & { design?: TemplateId }): Doc {
     notes: p.notes ?? 'Thank you for your business!',
     terms: p.terms ?? '',
     payment: type === 'invoice' || type === 'proforma' ? 'Bank: First Example Bank\nAccount: 1234 5678' : '',
+    paymentLink: '',
+    showQr: true,
     signature: '',
     signatureName: '',
     template: p.design ?? 'modern',

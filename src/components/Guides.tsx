@@ -6,6 +6,8 @@ import { LANGUAGES } from '../lib/i18n'
 import { sampleDoc } from '../lib/sample'
 import { TEMPLATES } from './Editor'
 import Thumb from './Thumb'
+import Link from './Link'
+import { paths } from '../lib/router'
 import { PrivacyNotice } from './ui'
 
 export interface GuideActions {
@@ -171,7 +173,9 @@ export const ARTICLES: Article[] = [
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-medium text-stone-500">{docLabel(p.type)}</div>
-                  <h3 className="text-lg font-semibold text-stone-900 dark:text-white">{p.name}</h3>
+                  <h3 className="text-lg font-semibold text-stone-900 dark:text-white">
+                    <Link href={paths.template(p.id)} className="hover:text-brand-700 dark:hover:text-brand-500">{p.name}</Link>
+                  </h3>
                   <p className="mt-1 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                     <B>Best for:</B> {p.bestFor}
                   </p>
@@ -317,12 +321,48 @@ export const ARTICLES: Article[] = [
             </>,
           ]}
         />
+        <H3>Tax-free lines</H3>
+        <P>
+          Some items aren't taxed, for example labor in some places, or tax-exempt services. When a tax rate is set, each line shows a
+          small <B>%</B> button. Click it to make that line tax-free, and tax is then calculated on the remaining lines only.
+        </P>
         <H3>How the total is worked out</H3>
         <P>Subtotal − Discount + Tax + Shipping = Total. On invoices, Total − Amount already paid = Balance due.</P>
         <Tip>
           Tax rules differ by country and by business. InvoiceAlley does the math, but check with a local accountant which tax rate
           and tax ID details you need to show.
         </Tip>
+      </>
+    ),
+  },
+  {
+    slug: 'payment-link-qr-code',
+    title: 'Get paid faster with a payment link and QR code',
+    summary: 'Add your PayPal, Venmo, Stripe or bank payment link, plus a QR code clients can scan to pay.',
+    minutes: 2,
+    body: (a) => (
+      <>
+        <P>
+          The easier it is to pay you, the faster you get paid. InvoiceAlley can put a <B>clickable payment link</B> and a{' '}
+          <B>QR code</B> on your invoices, quotes, estimates and proforma invoices.
+        </P>
+        <Steps
+          items={[
+            <>Open the <B>Notes & payment</B> section in the editor.</>,
+            <>
+              Paste your link into <B>Online payment link</B>, for example <code>paypal.me/yourname</code>,{' '}
+              <code>venmo.com/u/yourname</code>, <code>cash.app/$yourname</code>, a Stripe or Square payment link, or your bank's
+              payment page.
+            </>,
+            <>Keep <B>Show a QR code</B> ticked. Clients can scan it with their phone camera to open the link.</>,
+            <>Click <B>Save as default</B> to add the link to every new document automatically.</>,
+          ]}
+        />
+        <Tip>
+          The link is clickable in the downloaded PDF, too. Payments go straight to your own account: InvoiceAlley never sees or
+          handles any money. You can still add bank details in the "Payment details" box for clients who prefer a transfer.
+        </Tip>
+        <Btn onClick={a.newDoc}>Create an invoice</Btn>
       </>
     ),
   },
@@ -461,7 +501,7 @@ const DESIGN_DETAILS: Record<string, string> = {
   midnight: 'A dark design with light text and glowing accent colors. A true dark-mode look for screens and PDFs.',
 }
 
-const FAQ: [string, string][] = [
+export const FAQ: [string, string][] = [
   ['Is InvoiceAlley really free?', 'Yes. Every feature is free, with no trial, no premium tier and no limits on how many documents you create.'],
   ['Will there be a watermark or logo on my invoices?', 'No. Your documents show only your own details and logo.'],
   ['Do I need to create an account?', 'No. Just open the site and start. Your work is saved in your browser automatically.'],
@@ -470,6 +510,9 @@ const FAQ: [string, string][] = [
   ['Can I edit an invoice after downloading it?', 'Yes. Open it from the Documents page, make your changes and download it again.'],
   ['How do I send the invoice to my client?', 'Click "Download PDF", then attach the file to an email or message. Print works too.'],
   ['Can I add my own logo?', 'Yes. Click "Add logo" in the "Your business" section. PNG, JPG and SVG all work.'],
+  ['Can my clients pay online from the invoice?', 'Yes. Add your PayPal, Venmo, Stripe or other payment link in "Notes & payment". It appears as a clickable link and a QR code clients can scan. Payments go directly to you.'],
+  ['Does it work offline?', 'Yes. After your first visit, InvoiceAlley works without an internet connection. You can also install it as an app with the "Install app" button, or "Add to Home Screen" on your phone.'],
+  ['Can I copy or search the text in the PDF?', 'Yes. PDFs include a hidden text layer, so you can select, copy and search the text. Some characters in Asian, Hindi, Cyrillic, Polish and Turkish text can only be selected if you use Print → Save as PDF instead.'],
   ['Is there a dark mode?', 'Yes, two in fact. The moon/sun button at the top switches the whole app to dark mode (it follows your device setting by default), and the Midnight design gives you a dark invoice.'],
 ]
 
@@ -496,10 +539,10 @@ export default function Guides({ slug, actions }: { slug?: string; actions: Guid
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {ARTICLES.map((a, i) => (
-            <button
+            <Link
               key={a.slug}
-              onClick={() => actions.go(`guides/${a.slug}`)}
-              className="card group flex cursor-pointer flex-col p-5 text-left transition hover:-translate-y-0.5 hover:shadow-lg"
+              href={paths.guide(a.slug)}
+              className="card group flex flex-col p-5 text-left transition hover:-translate-y-0.5 hover:shadow-lg"
             >
               <div className="text-xs font-medium text-stone-400">
                 {String(i + 1).padStart(2, '0')} · {a.minutes} min read
@@ -508,7 +551,7 @@ export default function Guides({ slug, actions }: { slug?: string; actions: Guid
                 {a.title}
               </h2>
               <p className="mt-1 text-sm text-stone-500">{a.summary}</p>
-            </button>
+            </Link>
           ))}
         </div>
       </div>
@@ -521,46 +564,47 @@ export default function Guides({ slug, actions }: { slug?: string; actions: Guid
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <nav className="hidden lg:block">
         <div className="sticky top-24 space-y-1">
-          <button className="btn-ghost mb-2 -ml-3" onClick={() => actions.go('guides')}>
+          <Link href={paths.guides} className="btn-ghost mb-2 -ml-3">
             <ArrowLeft size={16} /> All guides
-          </button>
+          </Link>
           {ARTICLES.map((a) => (
-            <button
+            <Link
               key={a.slug}
-              onClick={() => actions.go(`guides/${a.slug}`)}
-              className={`block w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm transition ${
+              href={paths.guide(a.slug)}
+              aria-current={a.slug === article.slug ? 'page' : undefined}
+              className={`block w-full rounded-lg px-3 py-1.5 text-left text-sm transition ${
                 a.slug === article.slug
                   ? 'bg-brand-50 font-medium text-brand-800 dark:bg-brand-800/20 dark:text-brand-100'
                   : 'text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:hover:bg-stone-800 dark:hover:text-white'
               }`}
             >
               {a.title}
-            </button>
+            </Link>
           ))}
         </div>
       </nav>
       <article className="min-w-0 max-w-3xl">
-        <button className="btn-ghost mb-4 -ml-3 lg:hidden" onClick={() => actions.go('guides')}>
+        <Link href={paths.guides} className="btn-ghost mb-4 -ml-3 lg:hidden">
           <ArrowLeft size={16} /> All guides
-        </button>
+        </Link>
         <div className="text-sm text-stone-400">{article.minutes} min read</div>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-stone-900 dark:text-white">{article.title}</h1>
         <p className="mt-2 text-lg text-stone-500">{article.summary}</p>
         <div className="mt-2">{body}</div>
         <div className="mt-12 grid gap-3 border-t border-stone-200 pt-6 sm:grid-cols-2 dark:border-stone-800">
           {prev ? (
-            <button className="card cursor-pointer p-4 text-left hover:shadow-md" onClick={() => actions.go(`guides/${prev.slug}`)}>
+            <Link className="card p-4 text-left hover:shadow-md" href={paths.guide(prev.slug)}>
               <div className="text-xs text-stone-400">← Previous</div>
               <div className="font-medium text-stone-900 dark:text-white">{prev.title}</div>
-            </button>
+            </Link>
           ) : (
             <span />
           )}
           {next && (
-            <button className="card cursor-pointer p-4 text-right hover:shadow-md" onClick={() => actions.go(`guides/${next.slug}`)}>
+            <Link className="card p-4 text-right hover:shadow-md" href={paths.guide(next.slug)}>
               <div className="text-xs text-stone-400">Next →</div>
               <div className="font-medium text-stone-900 dark:text-white">{next.title}</div>
-            </button>
+            </Link>
           )}
         </div>
       </article>

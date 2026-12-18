@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { Doc, Party } from '../types'
-import { effectiveStatus, fmtDate, hasSecondDate, isOffer, money, tint, totals } from '../lib/format'
+import { effectiveStatus, fmtDate, hasSecondDate, isOffer, money, normalizeUrl, tint, totals } from '../lib/format'
+import QrCode from './QrCode'
 import { columnLabels, strings, type Strings } from '../lib/i18n'
 
 export const PAGE_W = 794 // A4 at 96 dpi
@@ -55,7 +56,7 @@ export default function DocumentPage({ doc }: { doc: Doc }) {
   const base: CSSProperties = {
     width: PAGE_W,
     minHeight: PAGE_H,
-    fontFamily: 'Inter, "Noto Sans JP", system-ui, sans-serif',
+    fontFamily: '"Inter Variable", Inter, system-ui, sans-serif',
     background: pal.bg,
     color: pal.text,
   }
@@ -84,9 +85,9 @@ export default function DocumentPage({ doc }: { doc: Doc }) {
           </div>
         </aside>
         <main className="flex flex-1 flex-col px-10 py-12">
-          <h1 className="text-[50px] font-extrabold leading-[1.05] tracking-tight" style={{ color: a }}>
+          <div className="text-[50px] font-extrabold leading-[1.05] tracking-tight" style={{ color: a }}>
             {title}
-          </h1>
+          </div>
           <div className="mt-2 text-sm" style={{ color: pal.faint }}>
             {doc.number}
           </div>
@@ -106,9 +107,9 @@ export default function DocumentPage({ doc }: { doc: Doc }) {
           style={dark ? { borderBottom: `3px solid ${a}` } : { background: a, color: 'white' }}
         >
           <div>
-            <h1 className="text-4xl font-bold tracking-tight" style={dark ? { color: pal.ink } : undefined}>
+            <div className="text-4xl font-bold tracking-tight" style={dark ? { color: pal.ink } : undefined}>
               {title}
-            </h1>
+            </div>
             <div className="mt-1 text-sm" style={{ opacity: 0.8, color: dark ? a : undefined }}>
               {doc.number}
             </div>
@@ -149,9 +150,9 @@ export default function DocumentPage({ doc }: { doc: Doc }) {
         <header className="flex items-start justify-between gap-6">
           <div>
             {doc.logo ? <img src={doc.logo} alt="" className="mb-6 max-h-14 max-w-[180px] object-contain" /> : null}
-            <h1 className="font-serif text-5xl font-medium" style={{ color: pal.ink }}>
+            <div className="font-serif text-5xl font-medium" style={{ color: pal.ink }}>
               {title}
-            </h1>
+            </div>
           </div>
           <div className="space-y-1 pt-2 text-right">
             <div className="font-medium" style={{ color: pal.ink }}>
@@ -187,9 +188,9 @@ export default function DocumentPage({ doc }: { doc: Doc }) {
             <PartyBlock party={doc.from} pal={pal} s={s} large />
           </div>
           <div className="text-right">
-            <h1 className="text-[34px] font-bold uppercase leading-tight tracking-wide" style={{ color: a }}>
+            <div className="text-[34px] font-bold uppercase leading-tight tracking-wide" style={{ color: a }}>
               {title}
-            </h1>
+            </div>
             <table className="ml-auto mt-4 text-[13px]">
               <tbody>
                 <tr>
@@ -361,7 +362,9 @@ function TotalsBlock({
   const rows: [string, string][] = [[s.subtotal, m(t.subtotal)]]
   if (t.discountAmt)
     rows.push([doc.discountType === 'percent' ? `${s.discount} (${doc.discount}%)` : s.discount, `−${m(t.discountAmt)}`])
-  if (doc.taxRate) rows.push([`${doc.taxLabel || s.tax} (${doc.taxRate}%)`, m(t.tax)])
+  // The default English "Tax" label follows the document language; a custom name (VAT, GST…) is kept.
+  const taxName = !doc.taxLabel.trim() || doc.taxLabel.trim() === 'Tax' ? s.tax : doc.taxLabel
+  if (doc.taxRate) rows.push([`${taxName} (${doc.taxRate}%)`, m(t.tax)])
   if (doc.shipping) rows.push([s.shipping, m(doc.shipping)])
   const showPaid = doc.type === 'invoice' && t.paid > 0
   const minimal = doc.template === 'minimal'
@@ -422,11 +425,33 @@ function Footer({ doc, s, pal }: Common) {
     ] as [string, string][]
   ).filter(([, v]) => v.trim())
   const hasSig = !!(doc.signature || doc.signatureName.trim())
-  if (!blocks.length && !hasSig) return <div className="flex-1" />
+  const link = showPayment ? normalizeUrl(doc.paymentLink || '') : ''
+  if (!blocks.length && !hasSig && !link) return <div className="flex-1" />
   return (
     <div className="mt-auto pt-12">
-      {blocks.length > 0 && (
+      {(blocks.length > 0 || link) && (
         <div className="grid grid-cols-2 gap-x-10 gap-y-6 pt-6" style={{ borderTop: `1px solid ${pal.rowLine}` }}>
+          {link && (
+            <div className="flex items-start gap-4">
+              {doc.showQr && <QrCode value={link} size={88} />}
+              <div className="min-w-0">
+                <div
+                  className={`mb-1.5 ${doc.template === 'minimal' ? 'font-serif text-sm' : 'text-[11px] font-semibold uppercase tracking-wider'}`}
+                  style={{ color: doc.template === 'minimal' ? pal.ink : pal.accent }}
+                >
+                  {s.payOnline}
+                </div>
+                <a href={link} className="block break-all font-medium underline underline-offset-2" style={{ color: pal.ink }}>
+                  {link.replace(/^https?:\/\//, '')}
+                </a>
+                {doc.showQr && (
+                  <div className="mt-1 text-[11px]" style={{ color: pal.faint }}>
+                    {s.scanToPay}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           {blocks.map(([k, v]) => (
             <Section key={k} title={k} pal={pal} serif={doc.template === 'minimal'}>
               {v}

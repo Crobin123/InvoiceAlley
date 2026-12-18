@@ -74,12 +74,15 @@ export function totals(doc: Doc) {
   const discountAmt = round(
     doc.discountType === 'percent' ? (subtotal * (doc.discount || 0)) / 100 : doc.discount || 0,
   )
-  const taxable = Math.max(0, subtotal - discountAmt)
-  const tax = round((taxable * (doc.taxRate || 0)) / 100)
-  const total = round(taxable + tax + (doc.shipping || 0))
+  const afterDiscount = Math.max(0, subtotal - discountAmt)
+  // Lines can be marked tax-free; the discount is shared across lines in proportion to their value.
+  const taxableLines = doc.items.reduce((s, i) => s + (i.taxable === false ? 0 : (i.qty || 0) * (i.rate || 0)), 0)
+  const taxBase = subtotal > 0 ? taxableLines * (afterDiscount / subtotal) : 0
+  const tax = round((taxBase * (doc.taxRate || 0)) / 100)
+  const total = round(afterDiscount + tax + (doc.shipping || 0))
   const paid = doc.type === 'receipt' ? total : round(doc.amountPaid || 0)
   const due = round(total - paid)
-  return { subtotal, discountAmt, tax, total, paid, due }
+  return { subtotal, discountAmt, tax, total, paid, due, someTaxFree: doc.items.some((i) => i.taxable === false) }
 }
 
 export type EffectiveStatus = 'draft' | 'sent' | 'paid' | 'overdue'
@@ -119,4 +122,11 @@ export function formatPhone(next: string, prev = ''): string {
   if (digits.length > 6) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`
   if (digits.length > 3) return `${digits.slice(0, 3)}-${digits.slice(3)}`
   return digits
+}
+
+/** Adds https:// when someone types a bare address like paypal.me/name. */
+export function normalizeUrl(u: string) {
+  const t = u.trim()
+  if (!t) return ''
+  return /^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`
 }

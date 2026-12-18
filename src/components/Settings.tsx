@@ -89,6 +89,9 @@ export default function Settings() {
           </Field>
         </div>
         <div className="mt-3 space-y-3">
+          <Field label="Online payment link (shown with a QR code)">
+            <input className="input" inputMode="url" placeholder="e.g. paypal.me/yourname" value={p.paymentLink} onChange={(e) => updateProfile({ paymentLink: e.target.value })} />
+          </Field>
           <Field label="Payment details">
             <textarea rows={3} className="input" value={p.payment} onChange={(e) => updateProfile({ payment: e.target.value })} />
           </Field>

@@ -38,6 +38,8 @@ export interface Strings {
   accepted: string
   signature: string
   empty: string
+  payOnline: string
+  scanToPay: string
 }
 
 export const LANGUAGES: { id: LangId; name: string; locale: string }[] = [
@@ -53,6 +55,10 @@ export const LANGUAGES: { id: LangId; name: string; locale: string }[] = [
   { id: 'tr', name: 'Türkçe', locale: 'tr-TR' },
   { id: 'id', name: 'Bahasa Indonesia', locale: 'id-ID' },
   { id: 'ja', name: '日本語', locale: 'ja-JP' },
+  { id: 'zh', name: '中文 (简体)', locale: 'zh-CN' },
+  { id: 'ko', name: '한국어', locale: 'ko-KR' },
+  { id: 'hi', name: 'हिन्दी', locale: 'hi-IN' },
+  { id: 'ru', name: 'Русский', locale: 'ru-RU' },
 ]
 
 const en: Strings = {
@@ -64,6 +70,7 @@ const en: Strings = {
   total: 'Total', amountPaid: 'Amount paid', balanceDue: 'Balance due', totalCredit: 'Total credit',
   paymentDetails: 'Payment details', notes: 'Notes', terms: 'Terms & conditions', taxId: 'Tax ID',
   paid: 'PAID', accepted: 'ACCEPTED', signature: 'Authorized signature', empty: 'Add line items to see them here',
+  payOnline: 'Pay online', scanToPay: 'Scan to pay',
 }
 
 const es: Strings = {
@@ -75,6 +82,7 @@ const es: Strings = {
   total: 'Total', amountPaid: 'Importe pagado', balanceDue: 'Saldo pendiente', totalCredit: 'Total del crédito',
   paymentDetails: 'Datos de pago', notes: 'Notas', terms: 'Términos y condiciones', taxId: 'NIF',
   paid: 'PAGADO', accepted: 'ACEPTADO', signature: 'Firma autorizada', empty: 'Añade conceptos para verlos aquí',
+  payOnline: 'Pagar en línea', scanToPay: 'Escanea para pagar',
 }
 
 const fr: Strings = {
@@ -86,6 +94,7 @@ const fr: Strings = {
   total: 'Total', amountPaid: 'Montant payé', balanceDue: 'Solde dû', totalCredit: "Total de l'avoir",
   paymentDetails: 'Coordonnées de paiement', notes: 'Notes', terms: 'Conditions générales', taxId: 'N° TVA',
   paid: 'PAYÉ', accepted: 'ACCEPTÉ', signature: 'Signature autorisée', empty: 'Ajoutez des lignes pour les voir ici',
+  payOnline: 'Payer en ligne', scanToPay: 'Scannez pour payer',
 }
 
 const de: Strings = {
@@ -97,6 +106,7 @@ const de: Strings = {
   total: 'Gesamt', amountPaid: 'Bezahlter Betrag', balanceDue: 'Offener Betrag', totalCredit: 'Gutschriftsbetrag',
   paymentDetails: 'Zahlungsinformationen', notes: 'Hinweise', terms: 'Geschäftsbedingungen', taxId: 'USt-IdNr.',
   paid: 'BEZAHLT', accepted: 'ANGENOMMEN', signature: 'Unterschrift', empty: 'Fügen Sie Positionen hinzu',
+  payOnline: 'Online bezahlen', scanToPay: 'Zum Bezahlen scannen',
 }
 
 const it: Strings = {
@@ -108,6 +118,7 @@ const it: Strings = {
   total: 'Totale', amountPaid: 'Importo pagato', balanceDue: 'Saldo dovuto', totalCredit: 'Totale credito',
   paymentDetails: 'Dati di pagamento', notes: 'Note', terms: 'Termini e condizioni', taxId: 'P. IVA',
   paid: 'PAGATO', accepted: 'ACCETTATO', signature: 'Firma autorizzata', empty: 'Aggiungi voci per vederle qui',
+  payOnline: 'Paga online', scanToPay: 'Scansiona per pagare',
 }
 
 const pt: Strings = {
@@ -119,6 +130,7 @@ const pt: Strings = {
   total: 'Total', amountPaid: 'Valor pago', balanceDue: 'Saldo devedor', totalCredit: 'Total do crédito',
   paymentDetails: 'Dados de pagamento', notes: 'Observações', terms: 'Termos e condições', taxId: 'CNPJ/CPF',
   paid: 'PAGO', accepted: 'ACEITO', signature: 'Assinatura autorizada', empty: 'Adicione itens para vê-los aqui',
+  payOnline: 'Pagar online', scanToPay: 'Escaneie para pagar',
 }
 
 const nl: Strings = {
@@ -130,6 +142,7 @@ const nl: Strings = {
   total: 'Totaal', amountPaid: 'Betaald bedrag', balanceDue: 'Openstaand bedrag', totalCredit: 'Totaal credit',
   paymentDetails: 'Betaalgegevens', notes: 'Opmerkingen', terms: 'Algemene voorwaarden', taxId: 'Btw-nummer',
   paid: 'BETAALD', accepted: 'GEACCEPTEERD', signature: 'Handtekening', empty: 'Voeg regels toe om ze hier te zien',
+  payOnline: 'Online betalen', scanToPay: 'Scan om te betalen',
 }
 
 const sv: Strings = {
@@ -141,6 +154,7 @@ const sv: Strings = {
   total: 'Totalt', amountPaid: 'Betalt belopp', balanceDue: 'Att betala', totalCredit: 'Total kredit',
   paymentDetails: 'Betalningsuppgifter', notes: 'Anteckningar', terms: 'Villkor', taxId: 'Momsreg.nr',
   paid: 'BETALD', accepted: 'ACCEPTERAD', signature: 'Underskrift', empty: 'Lägg till rader för att se dem här',
+  payOnline: 'Betala online', scanToPay: 'Skanna för att betala',
 }
 
 const pl: Strings = {
@@ -152,6 +166,7 @@ const pl: Strings = {
   total: 'Razem', amountPaid: 'Zapłacono', balanceDue: 'Do zapłaty', totalCredit: 'Kwota korekty',
   paymentDetails: 'Dane do płatności', notes: 'Uwagi', terms: 'Warunki', taxId: 'NIP',
   paid: 'ZAPŁACONO', accepted: 'ZAAKCEPTOWANO', signature: 'Podpis', empty: 'Dodaj pozycje, aby je tu zobaczyć',
+  payOnline: 'Zapłać online', scanToPay: 'Zeskanuj, aby zapłacić',
 }
 
 const tr: Strings = {
@@ -163,6 +178,7 @@ const tr: Strings = {
   total: 'Toplam', amountPaid: 'Ödenen tutar', balanceDue: 'Kalan bakiye', totalCredit: 'Toplam iade',
   paymentDetails: 'Ödeme bilgileri', notes: 'Notlar', terms: 'Şartlar ve koşullar', taxId: 'Vergi No',
   paid: 'ÖDENDİ', accepted: 'KABUL EDİLDİ', signature: 'Yetkili imza', empty: 'Görmek için kalem ekleyin',
+  payOnline: 'Çevrimiçi öde', scanToPay: 'Ödemek için tarayın',
 }
 
 const id: Strings = {
@@ -174,6 +190,7 @@ const id: Strings = {
   total: 'Total', amountPaid: 'Jumlah dibayar', balanceDue: 'Sisa tagihan', totalCredit: 'Total kredit',
   paymentDetails: 'Info pembayaran', notes: 'Catatan', terms: 'Syarat & ketentuan', taxId: 'NPWP',
   paid: 'LUNAS', accepted: 'DITERIMA', signature: 'Tanda tangan', empty: 'Tambahkan item untuk melihatnya di sini',
+  payOnline: 'Bayar online', scanToPay: 'Pindai untuk membayar',
 }
 
 const ja: Strings = {
@@ -185,9 +202,59 @@ const ja: Strings = {
   total: '合計', amountPaid: 'お支払済み', balanceDue: 'ご請求額', totalCredit: '返金額合計',
   paymentDetails: 'お振込先', notes: '備考', terms: '取引条件', taxId: '登録番号',
   paid: '支払済', accepted: '承認済', signature: '署名', empty: '品目を追加するとここに表示されます',
+  payOnline: 'オンライン決済', scanToPay: 'スキャンしてお支払い',
 }
 
-const ALL: Record<LangId, Strings> = { en, es, fr, de, it, pt, nl, sv, pl, tr, id, ja }
+
+const zh: Strings = {
+  docs: { invoice: '发票', quote: '报价单', estimate: '估价单', proforma: '形式发票', receipt: '收据', credit: '贷项通知单', po: '采购订单' },
+  billTo: '收票方', preparedFor: '致', vendor: '供应商', from: '开票方', number: '编号',
+  issueDate: '开票日期', dueDate: '付款截止日期', validUntil: '有效期至', paymentDate: '付款日期', deliveryDate: '交货日期',
+  description: '描述', qty: '数量', rate: '单价', hours: '小时', hourlyRate: '每小时费率', days: '天数', dayRate: '日费率',
+  unitPrice: '单价', amount: '金额', subtotal: '小计', discount: '折扣', tax: '税', shipping: '运费',
+  total: '合计', amountPaid: '已付金额', balanceDue: '应付余额', totalCredit: '贷项总额',
+  paymentDetails: '付款信息', notes: '备注', terms: '条款与条件', taxId: '税号',
+  paid: '已付款', accepted: '已接受', signature: '授权签名', empty: '添加项目后将显示在此处',
+  payOnline: '在线支付', scanToPay: '扫码支付',
+}
+
+const ko: Strings = {
+  docs: { invoice: '청구서', quote: '견적서', estimate: '개산 견적서', proforma: '견적 송장', receipt: '영수증', credit: '대변표', po: '구매 주문서' },
+  billTo: '청구 대상', preparedFor: '수신', vendor: '공급업체', from: '발행인', number: '번호',
+  issueDate: '발행일', dueDate: '지불 기한', validUntil: '유효 기간', paymentDate: '결제일', deliveryDate: '납품일',
+  description: '내역', qty: '수량', rate: '단가', hours: '시간', hourlyRate: '시간당 요금', days: '일수', dayRate: '일당 요금',
+  unitPrice: '단가', amount: '금액', subtotal: '소계', discount: '할인', tax: '세금', shipping: '배송비',
+  total: '합계', amountPaid: '결제 금액', balanceDue: '미결제 잔액', totalCredit: '총 환급액',
+  paymentDetails: '결제 정보', notes: '비고', terms: '이용 약관', taxId: '사업자등록번호',
+  paid: '결제 완료', accepted: '승인됨', signature: '서명', empty: '항목을 추가하면 여기에 표시됩니다',
+  payOnline: '온라인 결제', scanToPay: '스캔하여 결제',
+}
+
+const hi: Strings = {
+  docs: { invoice: 'चालान', quote: 'कोटेशन', estimate: 'अनुमान', proforma: 'प्रोफ़ॉर्मा चालान', receipt: 'रसीद', credit: 'क्रेडिट नोट', po: 'क्रय आदेश' },
+  billTo: 'बिल प्राप्तकर्ता', preparedFor: 'के लिए तैयार', vendor: 'विक्रेता', from: 'प्रेषक', number: 'संख्या',
+  issueDate: 'जारी करने की तिथि', dueDate: 'देय तिथि', validUntil: 'तक मान्य', paymentDate: 'भुगतान तिथि', deliveryDate: 'डिलीवरी तिथि',
+  description: 'विवरण', qty: 'मात्रा', rate: 'दर', hours: 'घंटे', hourlyRate: 'प्रति घंटा दर', days: 'दिन', dayRate: 'प्रति दिन दर',
+  unitPrice: 'इकाई मूल्य', amount: 'राशि', subtotal: 'उप-योग', discount: 'छूट', tax: 'कर', shipping: 'शिपिंग',
+  total: 'कुल', amountPaid: 'भुगतान की गई राशि', balanceDue: 'शेष देय राशि', totalCredit: 'कुल क्रेडिट',
+  paymentDetails: 'भुगतान विवरण', notes: 'टिप्पणियाँ', terms: 'नियम और शर्तें', taxId: 'GSTIN',
+  paid: 'भुगतान हो गया', accepted: 'स्वीकृत', signature: 'अधिकृत हस्ताक्षर', empty: 'यहाँ देखने के लिए आइटम जोड़ें',
+  payOnline: 'ऑनलाइन भुगतान करें', scanToPay: 'भुगतान के लिए स्कैन करें',
+}
+
+const ru: Strings = {
+  docs: { invoice: 'Счёт', quote: 'Коммерческое предложение', estimate: 'Смета', proforma: 'Счёт-проформа', receipt: 'Квитанция', credit: 'Кредит-нота', po: 'Заказ на покупку' },
+  billTo: 'Плательщик', preparedFor: 'Для', vendor: 'Поставщик', from: 'Исполнитель', number: 'Номер',
+  issueDate: 'Дата выставления', dueDate: 'Срок оплаты', validUntil: 'Действительно до', paymentDate: 'Дата оплаты', deliveryDate: 'Дата поставки',
+  description: 'Описание', qty: 'Кол-во', rate: 'Цена', hours: 'Часы', hourlyRate: 'Ставка в час', days: 'Дни', dayRate: 'Ставка в день',
+  unitPrice: 'Цена за ед.', amount: 'Сумма', subtotal: 'Промежуточный итог', discount: 'Скидка', tax: 'Налог', shipping: 'Доставка',
+  total: 'Итого', amountPaid: 'Оплачено', balanceDue: 'К оплате', totalCredit: 'Сумма возврата',
+  paymentDetails: 'Платёжные реквизиты', notes: 'Примечания', terms: 'Условия', taxId: 'ИНН',
+  paid: 'ОПЛАЧЕНО', accepted: 'ПРИНЯТО', signature: 'Подпись', empty: 'Добавьте позиции, чтобы увидеть их здесь',
+  payOnline: 'Оплатить онлайн', scanToPay: 'Сканируйте для оплаты',
+}
+
+const ALL: Record<LangId, Strings> = { en, es, fr, de, it, pt, nl, sv, pl, tr, id, ja, zh, ko, hi, ru }
 
 export const strings = (lang: LangId | undefined) => ALL[lang ?? 'en'] ?? en
 

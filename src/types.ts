@@ -2,7 +2,7 @@ export type DocType = 'invoice' | 'quote' | 'estimate' | 'proforma' | 'receipt' 
 export type Status = 'draft' | 'sent' | 'paid'
 export type TemplateId = 'classic' | 'modern' | 'minimal' | 'bold' | 'midnight'
 export type Columns = 'standard' | 'hourly' | 'daily' | 'products'
-export type LangId = 'en' | 'es' | 'fr' | 'de' | 'it' | 'pt' | 'nl' | 'sv' | 'pl' | 'tr' | 'id' | 'ja'
+export type LangId = 'en' | 'es' | 'fr' | 'de' | 'it' | 'pt' | 'nl' | 'sv' | 'pl' | 'tr' | 'id' | 'ja' | 'zh' | 'ko' | 'hi' | 'ru'
 
 export interface Party {
   name: string
@@ -21,6 +21,8 @@ export interface LineItem {
   description: string
   qty: number
   rate: number
+  /** false = this line is excluded from tax (e.g. tax-exempt labor). */
+  taxable?: boolean
 }
 
 export interface CatalogItem {
@@ -53,6 +55,8 @@ export interface Doc {
   notes: string
   terms: string
   payment: string
+  paymentLink: string
+  showQr: boolean
   signature: string
   signatureName: string
   template: TemplateId
@@ -75,6 +79,7 @@ export interface Profile {
   notes: string
   terms: string
   payment: string
+  paymentLink: string
   signature: string
   signatureName: string
   prefixes: Record<DocType, string>

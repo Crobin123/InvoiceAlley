@@ -7,7 +7,7 @@ export default memo(function Thumb({ doc, width }: { doc: Doc; width: number }) 
   const scale = width / PAGE_W
   return (
     <div
-      className="pointer-events-none overflow-hidden rounded-md bg-white shadow-sm ring-1 ring-stone-900/5 select-none"
+      className="pointer-events-none overflow-hidden rounded-md text-left bg-white shadow-sm ring-1 ring-stone-900/5 select-none"
       style={{ width, height: PAGE_H * scale }}
       aria-hidden
     >

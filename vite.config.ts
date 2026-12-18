@@ -2,8 +2,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
-// base './' lets the built site work from any sub-path (e.g. GitHub Pages)
+// Served from the root of invoicealley.com
 export default defineConfig({
-  base: './',
+  base: '/',
   plugins: [react(), tailwindcss()],
 })

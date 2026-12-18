@@ -7,7 +7,12 @@
 - **20 starter templates:** freelancer, hourly consulting, monthly retainer, tutoring, web & design, photography, day-rate crew, contractor, cleaning, auto repair, product sales, catering, rent, equipment rental, quote, job estimate, proforma, receipt, credit note and purchase order.
 - **7 document types:** invoice, quote, estimate, proforma invoice, receipt, credit note and purchase order. Turn a quote into an invoice, or an invoice into a receipt, in one click.
 - **5 designs:** Modern, Classic, Minimal, Sidebar and Midnight (dark), each with any accent color you choose.
-- **12 languages:** every label on the document is translated (English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Polish, Turkish, Indonesian and Japanese).
+- **16 languages:** every label on the document is translated (English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Polish, Turkish, Indonesian, Japanese, Chinese, Korean, Hindi and Russian).
+- **Payment link and QR code:** add a PayPal, Venmo, Stripe or other link. It's clickable in the PDF, with a QR code clients can scan to pay.
+- **Selectable-text PDFs:** text can be selected, copied and searched, with document details (title, author) filled in.
+- **Works offline and installs as an app** (PWA).
+- **SEO:** every page is pre-rendered to static HTML with its own title, description, canonical URL, Open Graph image and structured data, plus `sitemap.xml` and `robots.txt`.
+- **Tax-free lines, Clear items and self-hosted fonts** (no third-party requests).
 - **Signatures:** draw, type (3 handwriting styles) or upload, with an optional name and title.
 - **Flexible columns:** Qty × Rate, Hours × Hourly rate, Days × Day rate, or Qty × Unit price.
 - **Guides:** a built-in help center explaining every template, design and feature.
@@ -33,7 +38,7 @@ npm run dev
 ## Build
 
 ```bash
-npm run build   # outputs static files to dist/
+npm run build   # type-checks, builds, then pre-renders every page into dist/
 ```
 
 ## Deploy (free)

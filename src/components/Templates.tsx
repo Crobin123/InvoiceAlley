@@ -5,8 +5,10 @@ import { docLabel } from '../lib/format'
 import { sampleDoc } from '../lib/sample'
 import Thumb from './Thumb'
 import { PrivacyNotice } from './ui'
+import Link from './Link'
+import { paths } from '../lib/router'
 
-export default function Templates({ onUse, onGuide }: { onUse: (p: Preset) => void; onGuide: () => void }) {
+export default function Templates({ onUse }: { onUse: (p: Preset) => void }) {
   const [cat, setCat] = useState<string>('All')
   const list = useMemo(() => PRESETS.filter((p) => cat === 'All' || p.category === cat), [cat])
   const samples = useMemo(() => Object.fromEntries(PRESETS.map((p) => [p.id, sampleDoc(p)])), [])
@@ -15,15 +17,15 @@ export default function Templates({ onUse, onGuide }: { onUse: (p: Preset) => vo
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white sm:text-3xl">Free invoice templates</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white sm:text-3xl">Free invoice templates for every business</h1>
           <p className="mt-1 text-stone-500">
             Pick a starting point made for your kind of work. Each template sets up the right columns, example line items, notes and
             terms. Change anything you like, then download your PDF.
           </p>
         </div>
-        <button className="btn-outline" onClick={onGuide}>
+        <Link href={paths.guide('templates')} className="btn-outline">
           <BookOpen size={16} /> Every template explained
-        </button>
+        </Link>
       </div>
 
       <div className="mb-6">
@@ -63,11 +65,20 @@ export default function Templates({ onUse, onGuide }: { onUse: (p: Preset) => vo
                 <span className="h-2 w-2 rounded-full" style={{ background: p.accent }} />
                 {p.category} · {docLabel(p.type)}
               </div>
-              <h2 className="font-semibold text-stone-900 dark:text-white">{p.name}</h2>
+              <h2 className="font-semibold text-stone-900 dark:text-white">
+                <Link href={paths.template(p.id)} className="hover:text-brand-700 dark:hover:text-brand-500">
+                  {p.name}
+                </Link>
+              </h2>
               <p className="mt-1 flex-1 text-sm text-stone-500">{p.summary}</p>
-              <button className="btn-primary mt-4" onClick={() => onUse(p)}>
-                Use this template <ArrowRight size={16} />
-              </button>
+              <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
+                <button className="btn-primary" onClick={() => onUse(p)}>
+                  Use this template <ArrowRight size={16} />
+                </button>
+                <Link href={paths.template(p.id)} className="btn-outline" aria-label={`Details about the ${p.name} template`}>
+                  Details
+                </Link>
+              </div>
             </div>
           </article>
         ))}

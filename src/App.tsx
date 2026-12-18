@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  BookOpen, ChevronDown, Download, Eye, FileText, LayoutTemplate, Loader2, Moon, Pencil, Plus, Printer,
-  Lock, Settings as Cog, Sparkles, Sun, Users, X,
+  BookOpen, ChevronDown, Download, Eye, FileText, LayoutTemplate, Loader2, Lock, Moon, Pencil, Plus, Printer,
+  MonitorDown, Settings as Cog, Sparkles, Sun, Users, X,
 } from 'lucide-react'
 import { useStore } from './store'
 import { DOC_TYPES, docLabel } from './lib/format'
@@ -13,63 +13,54 @@ import Documents from './components/Documents'
 import Library from './components/Library'
 import Settings from './components/Settings'
 import Templates from './components/Templates'
+import TemplateDetail from './components/TemplateDetail'
 import Guides, { type GuideActions } from './components/Guides'
+import HomeContent from './components/HomeContent'
+import Legal from './components/Legal'
+import Link from './components/Link'
 import { PRESETS, type Preset } from './lib/presets'
+import { navigate, parsePath, paths, usePath, type View } from './lib/router'
+import { pageMeta } from './lib/seo'
+import { useInstall } from './lib/install'
 import { Menu, MenuItem, Toaster, toast } from './components/ui'
 import type { Doc, DocType } from './types'
 
-type View = 'editor' | 'templates' | 'documents' | 'library' | 'guides' | 'settings'
-const VIEWS: View[] = ['editor', 'templates', 'documents', 'library', 'guides', 'settings']
-
-/** Reads "#/guides/some-article" style addresses so pages can be linked and bookmarked. */
-function parseHash(): { view: View; slug?: string } {
-  const [v, slug] = window.location.hash.replace(/^#\/?/, '').split('/')
-  return { view: (VIEWS as string[]).includes(v) ? (v as View) : 'editor', slug }
+/** Accepts either a full path ("/guides/faq/") or a short name ("guides/faq", "settings"). */
+function toPath(r: string) {
+  if (r.startsWith('/')) return r
+  if (r === 'editor' || r === '') return '/'
+  if (r === 'library') return paths.library
+  return `/${r.replace(/\/+$/, '')}/`
 }
 
 export default function App() {
   const { docs, currentId, newDoc, open, dark, toggleDark, applyPreset } = useStore()
-  const [route, setRoute] = useState(parseHash)
+  const path = usePath()
+  const route = useMemo(() => parsePath(path), [path])
   const view = route.view
   const doc = docs.find((d) => d.id === currentId) ?? docs[0]
+  const isBrowser = typeof document !== 'undefined'
+  const install = useInstall()
 
-  useEffect(() => {
-    const onHash = () => {
-      setRoute(parseHash())
-      window.scrollTo({ top: 0 })
-    }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
+  const go = useCallback((r: string) => navigate(toPath(r)), [])
 
-  const go = useCallback((r: string) => {
-    const target = r === 'editor' ? '' : `#/${r}`
-    if (target && window.location.hash !== target) {
-      window.location.hash = target // triggers the hashchange listener
-      return
-    }
-    if (!target && window.location.hash) history.pushState(null, '', window.location.pathname + window.location.search)
-    setRoute(parseHash())
-    window.scrollTo({ top: 0 })
-  }, [])
-  // Back/forward after clearing the hash with pushState fires popstate, not hashchange.
+  // Keep the browser tab title and description in step with the page.
   useEffect(() => {
-    const onPop = () => setRoute(parseHash())
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-  const setView = (v: View) => go(v)
+    const m = pageMeta(route)
+    document.title = m.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', m.description)
+  }, [route])
 
   const usePreset = useCallback(
     (p: Preset) => {
       applyPreset(p)
-      go('editor')
+      go('/')
       toast(`${p.name} loaded. Replace the examples with your own details. They stay private on this device.`)
     },
     [applyPreset, go],
   )
   const actions: GuideActions = useMemo(
-    () => ({ go, usePreset, newDoc: () => (newDoc('invoice'), go('editor')) }),
+    () => ({ go, usePreset, newDoc: () => (newDoc('invoice'), go('/')) }),
     [go, usePreset, newDoc],
   )
 
@@ -80,44 +71,51 @@ export default function App() {
 
   const create = (t: DocType) => {
     newDoc(t)
-    go('editor')
+    go('/')
   }
 
-  const nav: { id: View; label: string; icon: typeof FileText }[] = [
-    { id: 'editor', label: 'Editor', icon: Pencil },
-    { id: 'templates', label: 'Templates', icon: LayoutTemplate },
-    { id: 'documents', label: 'Documents', icon: FileText },
-    { id: 'library', label: 'Clients & items', icon: Users },
-    { id: 'guides', label: 'Guides', icon: BookOpen },
-    { id: 'settings', label: 'Settings', icon: Cog },
+  const nav: { id: View; href: string; label: string; icon: typeof FileText }[] = [
+    { id: 'editor', href: paths.editor, label: 'Editor', icon: Pencil },
+    { id: 'templates', href: paths.templates, label: 'Templates', icon: LayoutTemplate },
+    { id: 'documents', href: paths.documents, label: 'Documents', icon: FileText },
+    { id: 'library', href: paths.library, label: 'Clients & items', icon: Users },
+    { id: 'guides', href: paths.guides, label: 'Guides', icon: BookOpen },
+    { id: 'settings', href: paths.settings, label: 'Settings', icon: Cog },
   ]
+  const active = (id: View) => view === id || (id === 'templates' && view === 'template')
 
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-stone-200/70 bg-white/80 backdrop-blur-md dark:border-stone-800 dark:bg-stone-950/80">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:px-6">
-          <button className="flex cursor-pointer items-center gap-2.5" onClick={() => setView('editor')}>
-            <img src="./favicon.svg" alt="" className="h-8 w-8" />
+          <Link href="/" className="flex items-center gap-2.5" aria-label="InvoiceAlley home">
+            <img src="/favicon.svg" alt="" width={32} height={32} className="h-8 w-8" />
             <span className="text-lg font-bold tracking-tight text-stone-900 dark:text-white">
               Invoice<span className="text-brand-700 dark:text-brand-500">Alley</span>
             </span>
-          </button>
-          <nav className="ml-4 hidden items-center gap-1 lg:flex">
+          </Link>
+          <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
             {nav.map((n) => (
-              <button
+              <Link
                 key={n.id}
-                onClick={() => setView(n.id)}
+                href={n.href}
+                aria-current={active(n.id) ? 'page' : undefined}
                 className={`btn px-3 py-1.5 ${
-                  view === n.id
+                  active(n.id)
                     ? 'bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-white'
                     : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 {n.label}
-              </button>
+              </Link>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1.5">
+            {install && (
+              <button className="btn-outline hidden px-3 sm:inline-flex" onClick={install} title="Install InvoiceAlley as an app. It works offline.">
+                <MonitorDown size={16} /> Install app
+              </button>
+            )}
             <button
               className="btn-outline px-2.5 sm:px-3"
               onClick={toggleDark}
@@ -129,7 +127,7 @@ export default function App() {
             </button>
             <Menu
               button={(toggle) => (
-                <button className="btn-primary" onClick={toggle}>
+                <button className="btn-primary" onClick={toggle} aria-label="Create new document">
                   <Plus size={16} /> <span className="hidden sm:inline">New</span> <ChevronDown size={14} className="opacity-70" />
                 </button>
               )}
@@ -144,47 +142,72 @@ export default function App() {
             </Menu>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto border-t border-stone-100 px-3 py-1.5 lg:hidden dark:border-stone-800">
+        <nav className="flex gap-1 overflow-x-auto border-t border-stone-100 px-3 py-1.5 lg:hidden dark:border-stone-800" aria-label="Main">
           {nav.map((n) => (
-            <button
+            <Link
               key={n.id}
-              onClick={() => setView(n.id)}
+              href={n.href}
               className={`btn shrink-0 px-3 py-1.5 text-xs ${
-                view === n.id ? 'bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-white' : 'text-stone-500'
+                active(n.id) ? 'bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-white' : 'text-stone-500'
               }`}
             >
               <n.icon size={14} /> {n.label}
-            </button>
+            </Link>
           ))}
         </nav>
       </header>
 
       <main className="flex-1">
-        {view === 'editor' && doc && <EditorView doc={doc} go={go} />}
-        {view === 'templates' && <Templates onUse={usePreset} onGuide={() => go('guides/templates')} />}
-        {view === 'documents' && <Documents onOpen={(id) => (open(id), go('editor'))} />}
+        {view === 'editor' && (
+          <>
+            <Welcome />
+            {doc ? <EditorView doc={doc} /> : <div className="min-h-[70vh]" />}
+            <HomeContent />
+          </>
+        )}
+        {view === 'templates' && <Templates onUse={usePreset} />}
+        {view === 'template' && <TemplateDetail id={route.slug ?? ''} onUse={usePreset} />}
+        {view === 'documents' && <Documents onOpen={(id) => (open(id), go('/'))} />}
         {view === 'library' && <Library />}
         {view === 'guides' && <Guides slug={route.slug} actions={actions} />}
         {view === 'settings' && <Settings />}
+        {(view === 'privacy' || view === 'terms') && <Legal page={view} />}
+        {view === 'notfound' && <NotFound />}
       </main>
 
       <footer className="border-t border-stone-200/70 py-8 text-center text-xs text-stone-500 dark:border-stone-800">
-        <div className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
-          <button className="cursor-pointer hover:text-stone-900 dark:hover:text-white" onClick={() => go('templates')}>Templates</button>
-          <button className="cursor-pointer hover:text-stone-900 dark:hover:text-white" onClick={() => go('guides')}>Guides</button>
-          <button className="cursor-pointer hover:text-stone-900 dark:hover:text-white" onClick={() => go('guides/faq')}>FAQ</button>
-          <button className="cursor-pointer hover:text-stone-900 dark:hover:text-white" onClick={() => go('guides/privacy-backups')}>Privacy</button>
-        </div>
+        <nav className="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm" aria-label="Footer">
+          <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.templates}>Invoice templates</Link>
+          <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.guides}>Guides</Link>
+          <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.guide('faq')}>FAQ</Link>
+          <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.privacy}>Privacy Policy</Link>
+          <Link className="hover:text-stone-900 dark:hover:text-white" href={paths.terms}>Terms of Use</Link>
+        </nav>
         InvoiceAlley is free forever · No sign-up · No watermark · Your data never leaves your browser
       </footer>
 
-      {doc && createPortal(<div id="print-area"><DocumentPage doc={doc} /></div>, document.body)}
+      {isBrowser && doc && createPortal(<div id="print-area"><DocumentPage doc={doc} /></div>, document.body)}
       <Toaster />
     </div>
   )
 }
 
-function Welcome({ go }: { go: (r: string) => void }) {
+function NotFound() {
+  return (
+    <div className="mx-auto max-w-xl px-4 py-24 text-center">
+      <div className="text-6xl font-bold text-brand-700">404</div>
+      <h1 className="mt-4 text-2xl font-bold text-stone-900 dark:text-white">This page doesn't exist</h1>
+      <p className="mt-2 text-stone-500">The link may be old or mistyped. Here are some places to go instead:</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <Link href="/" className="btn-primary">Create an invoice</Link>
+        <Link href={paths.templates} className="btn-outline">Browse templates</Link>
+        <Link href={paths.guides} className="btn-outline">Read the guides</Link>
+      </div>
+    </div>
+  )
+}
+
+function Welcome() {
   const { welcomeDismissed, dismissWelcome } = useStore()
   if (welcomeDismissed) return null
   return (
@@ -202,18 +225,18 @@ function Welcome({ go }: { go: (r: string) => void }) {
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
             <Sparkles size={14} /> 100% free · No sign-up · No watermark
           </div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Beautiful invoices in minutes, free forever.</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Free invoice generator: beautiful invoices in minutes.</h1>
           <p className="mt-2 text-white/80">
-            Create invoices, quotes, estimates, receipts and more in 12 languages, with your logo and signature. Everything stays private on your
+            Create invoices, quotes, estimates, receipts and more in 16 languages, with your logo and signature. Everything stays private on your
             device. Start typing below, or pick a template made for your work.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <button className="btn bg-white text-brand-800 shadow-sm hover:bg-brand-50" onClick={() => go('templates')}>
+            <Link href={paths.templates} className="btn bg-white text-brand-800 shadow-sm hover:bg-brand-50">
               <LayoutTemplate size={16} /> Browse {PRESETS.length} templates
-            </button>
-            <button className="btn bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20" onClick={() => go('guides/getting-started')}>
+            </Link>
+            <Link href={paths.guide('getting-started')} className="btn bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20">
               <BookOpen size={16} /> How it works
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -221,13 +244,14 @@ function Welcome({ go }: { go: (r: string) => void }) {
   )
 }
 
-function EditorView({ doc, go }: { doc: Doc; go: (r: string) => void }) {
+function EditorView({ doc }: { doc: Doc }) {
   const [busy, setBusy] = useState(false)
   const [mobilePreview, setMobilePreview] = useState(false)
   const pdf = async () => {
     setBusy(true)
     try {
-      await downloadPdf(`${doc.number || docLabel(doc.type)}${doc.to.name ? ' - ' + doc.to.name : ''}`)
+      const name = `${doc.number || docLabel(doc.type)}${doc.to.name ? ' - ' + doc.to.name : ''}`
+      await downloadPdf(name, { title: `${docLabel(doc.type)} ${doc.number}`, author: doc.from.name, subject: doc.to.name ? `${docLabel(doc.type)} for ${doc.to.name}` : '' })
       toast('PDF downloaded')
     } catch (e) {
       console.error(e)
@@ -248,7 +272,6 @@ function EditorView({ doc, go }: { doc: Doc; go: (r: string) => void }) {
   )
   return (
     <>
-    <Welcome go={go} />
     <div className="mx-auto grid max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className={mobilePreview ? 'hidden lg:block' : ''}>
         <div className="mb-4 flex items-center justify-between gap-3 lg:hidden">

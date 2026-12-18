@@ -21,6 +21,7 @@ const defaultProfile = (): Profile => ({
   notes: 'Thank you for your business!',
   terms: '',
   payment: '',
+  paymentLink: '',
   signature: '',
   signatureName: '',
   prefixes: { ...DEFAULT_PREFIXES },
@@ -42,11 +43,13 @@ const secondDateDays = (type: DocType, dueDays: number) =>
 
 /** Fills in fields added in later versions so older saved data keeps working. */
 export function normalizeDoc(d: Partial<Doc>): Doc {
-  const defaults: Pick<Doc, 'language' | 'columns' | 'signature' | 'signatureName'> = {
+  const defaults: Pick<Doc, 'language' | 'columns' | 'signature' | 'signatureName' | 'paymentLink' | 'showQr'> = {
     language: 'en',
     columns: 'standard',
     signature: '',
     signatureName: '',
+    paymentLink: '',
+    showQr: true,
   }
   return { ...defaults, ...d } as Doc
 }
@@ -143,6 +146,8 @@ export const useStore = create<State>()(
           notes: p.notes,
           terms: p.terms,
           payment: p.payment,
+          paymentLink: p.paymentLink,
+          showQr: true,
           signature: p.signature,
           signatureName: p.signatureName,
           template: p.template,

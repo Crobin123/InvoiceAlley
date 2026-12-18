@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import {
-  ArrowDown, ArrowUp, Bookmark, Building2, FileText, ImagePlus, ListPlus, Palette, PenLine, Plus,
+  ArrowDown, ArrowUp, Bookmark, Building2, Eraser, FileText, ImagePlus, ListPlus, Palette, PenLine, Plus,
   Receipt, Save, StickyNote, Trash2, UserRound, X,
 } from 'lucide-react'
 import SignaturePad from './SignaturePad'
@@ -265,7 +265,7 @@ export default function Editor({ doc }: { doc: Doc }) {
             </button>
           ))}
         </div>
-        <div className="hidden grid-cols-[1fr_72px_104px_96px_76px] gap-2 px-1 pb-2 text-xs font-medium text-stone-400 sm:grid">
+        <div className="hidden grid-cols-[1fr_72px_104px_96px_92px] gap-2 px-1 pb-2 text-xs font-medium text-stone-400 sm:grid">
           <span>Description</span>
           <span className="text-right">{qtyLabel}</span>
           <span className="text-right">{rateLabel}</span>
@@ -276,7 +276,7 @@ export default function Editor({ doc }: { doc: Doc }) {
           {doc.items.map((i, idx) => (
             <div
               key={i.id}
-              className="group grid grid-cols-[1fr_1fr] gap-2 rounded-xl border border-stone-100 p-2 sm:grid-cols-[1fr_72px_104px_96px_76px] sm:items-start sm:border-0 sm:p-0 dark:border-stone-800"
+              className="group grid grid-cols-[1fr_1fr] gap-2 rounded-xl border border-stone-100 p-2 sm:grid-cols-[1fr_72px_104px_96px_92px] sm:items-start sm:border-0 sm:p-0 dark:border-stone-800"
             >
               <textarea
                 rows={1}
@@ -291,6 +291,18 @@ export default function Editor({ doc }: { doc: Doc }) {
                 {m(i.qty * i.rate)}
               </div>
               <div className="flex items-center justify-end gap-0.5 text-stone-400 sm:opacity-40 sm:group-hover:opacity-100">
+                {doc.taxRate > 0 && (
+                  <button
+                    title={i.taxable === false ? 'Tax-free line. Click to apply tax.' : 'Tax applies. Click to make this line tax-free.'}
+                    aria-pressed={i.taxable !== false}
+                    className={`cursor-pointer rounded px-1 text-[11px] font-bold ${
+                      i.taxable === false ? 'text-stone-300 line-through dark:text-stone-600' : 'text-brand-700 dark:text-brand-500'
+                    }`}
+                    onClick={() => upItem(i.id, { taxable: i.taxable === false })}
+                  >
+                    %
+                  </button>
+                )}
                 <button title="Move up" className="cursor-pointer rounded p-1 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800" onClick={() => moveItem(idx, -1)}>
                   <ArrowUp size={14} />
                 </button>
@@ -319,12 +331,29 @@ export default function Editor({ doc }: { doc: Doc }) {
             </div>
           ))}
         </div>
-        <button
-          className="btn-outline mt-3 w-full border-dashed"
-          onClick={() => up({ items: [...doc.items, { id: uid(), description: '', qty: 1, rate: 0 }] })}
-        >
-          <Plus size={16} /> Add line item
-        </button>
+        <div className="mt-3 flex gap-2">
+          <button
+            className="btn-outline flex-1 border-dashed"
+            onClick={() => up({ items: [...doc.items, { id: uid(), description: '', qty: 1, rate: 0 }] })}
+          >
+            <Plus size={16} /> Add line item
+          </button>
+          <button
+            className="btn-ghost text-stone-500 hover:text-rose-600"
+            title="Remove all line items and start fresh"
+            onClick={() => {
+              if (doc.items.some((i) => i.description || i.rate) && !confirm('Remove all line items?')) return
+              up({ items: [{ id: uid(), description: '', qty: 1, rate: 0 }] })
+            }}
+          >
+            <Eraser size={16} /> Clear items
+          </button>
+        </div>
+        {doc.taxRate > 0 && (
+          <p className="mt-2 text-xs text-stone-500">
+            Tip: click the <b>%</b> button on a line to make it tax-free (for example, tax-exempt labor or services).
+          </p>
+        )}
       </Section>
 
       <Section title="Tax, discount & totals" icon={<Receipt size={16} />}>
@@ -360,7 +389,7 @@ export default function Editor({ doc }: { doc: Doc }) {
         <dl className="mt-4 space-y-1.5 rounded-xl bg-stone-50 p-4 text-sm dark:bg-stone-950">
           <Row k="Subtotal" v={m(t.subtotal)} />
           {t.discountAmt ? <Row k="Discount" v={`−${m(t.discountAmt)}`} /> : null}
-          {doc.taxRate ? <Row k={`${doc.taxLabel || 'Tax'} (${doc.taxRate}%)`} v={m(t.tax)} /> : null}
+          {doc.taxRate ? <Row k={`${doc.taxLabel || 'Tax'} (${doc.taxRate}%)${t.someTaxFree ? ' on taxable lines' : ''}`} v={m(t.tax)} /> : null}
           {doc.shipping ? <Row k="Shipping" v={m(doc.shipping)} /> : null}
           <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-semibold text-stone-900 dark:border-stone-800 dark:text-white">
             <dt>{doc.type === 'invoice' && t.paid ? 'Balance due' : 'Total'}</dt>
@@ -371,6 +400,42 @@ export default function Editor({ doc }: { doc: Doc }) {
 
       <Section title="Notes & payment" icon={<StickyNote size={16} />}>
         <div className="space-y-3">
+          {doc.type !== 'receipt' && doc.type !== 'credit' && doc.type !== 'po' && (
+            <div className="rounded-xl border border-stone-200 p-3 dark:border-stone-800">
+              <Field label="Online payment link (optional)">
+                <input
+                  className="input"
+                  inputMode="url"
+                  placeholder="e.g. paypal.me/yourname, venmo.com/u/yourname or a Stripe payment link"
+                  value={doc.paymentLink}
+                  onChange={(e) => up({ paymentLink: e.target.value })}
+                />
+              </Field>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-stone-600 dark:text-stone-300">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-brand-700"
+                    checked={doc.showQr}
+                    onChange={(e) => up({ showQr: e.target.checked })}
+                  />
+                  Show a QR code clients can scan to pay
+                </label>
+                {doc.paymentLink.trim() && (
+                  <button
+                    className="btn-ghost px-2 py-1 text-xs"
+                    onClick={() => {
+                      updateProfile({ paymentLink: doc.paymentLink })
+                      toast('Payment link saved for new documents')
+                    }}
+                  >
+                    <Save size={14} /> Save as default
+                  </button>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-stone-500">The link is clickable in the PDF. Payments go straight to your own account; InvoiceAlley never handles money.</p>
+            </div>
+          )}
           {doc.type !== 'receipt' && doc.type !== 'credit' && doc.type !== 'po' && (
             <Field label="Payment details">
               <textarea
