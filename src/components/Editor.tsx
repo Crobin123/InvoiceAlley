@@ -380,8 +380,13 @@ export default function Editor({ doc }: { doc: Doc }) {
           <Field label="Shipping">
             <NumberInput value={doc.shipping} onChange={(shipping) => up({ shipping })} />
           </Field>
+          {(doc.type === 'invoice' || isOffer(doc.type)) && (
+            <Field label="Deposit required (%)" hint="Optional. Shows the amount to pay up front.">
+              <NumberInput value={doc.depositPercent} onChange={(v) => up({ depositPercent: Math.min(100, Math.max(0, v)) })} />
+            </Field>
+          )}
           {doc.type === 'invoice' && (
-            <Field label="Amount already paid" className="col-span-2">
+            <Field label="Amount already paid" hint="Deposits or instalments received.">
               <NumberInput value={doc.amountPaid} onChange={(amountPaid) => up({ amountPaid })} />
             </Field>
           )}
@@ -395,6 +400,7 @@ export default function Editor({ doc }: { doc: Doc }) {
             <dt>{doc.type === 'invoice' && t.paid ? 'Balance due' : 'Total'}</dt>
             <dd className="tabular-nums">{m(doc.type === 'invoice' ? t.due : t.total)}</dd>
           </div>
+          {t.deposit > 0 ? <Row k={`Deposit required (${t.depositPct}%)`} v={m(t.deposit)} /> : null}
         </dl>
       </Section>
 

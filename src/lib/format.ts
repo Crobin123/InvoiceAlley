@@ -82,14 +82,17 @@ export function totals(doc: Doc) {
   const total = round(afterDiscount + tax + (doc.shipping || 0))
   const paid = doc.type === 'receipt' ? total : round(doc.amountPaid || 0)
   const due = round(total - paid)
-  return { subtotal, discountAmt, tax, total, paid, due, someTaxFree: doc.items.some((i) => i.taxable === false) }
+  const depositPct = doc.type === 'invoice' || isOffer(doc.type) ? Math.min(100, Math.max(0, doc.depositPercent || 0)) : 0
+  const deposit = round((total * depositPct) / 100)
+  return { subtotal, discountAmt, tax, total, paid, due, deposit, depositPct, someTaxFree: doc.items.some((i) => i.taxable === false) }
 }
 
-export type EffectiveStatus = 'draft' | 'sent' | 'paid' | 'overdue'
+export type EffectiveStatus = 'draft' | 'sent' | 'partial' | 'paid' | 'overdue'
 export function effectiveStatus(doc: Doc): EffectiveStatus {
   if (doc.type === 'receipt') return 'paid'
   if (doc.status === 'paid') return 'paid'
   if (doc.type === 'invoice' && doc.status === 'sent' && doc.dueDate && doc.dueDate < today()) return 'overdue'
+  if (doc.type === 'invoice' && doc.status === 'sent' && (doc.amountPaid || 0) > 0) return 'partial'
   return doc.status
 }
 

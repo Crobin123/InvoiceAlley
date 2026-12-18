@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { ShieldCheck } from 'lucide-react'
 
-export function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
+export function Field({ label, children, className = '', hint }: { label: string; children: ReactNode; className?: string; hint?: string }) {
   return (
     <label className={`block ${className}`}>
       <span className="label">{label}</span>
       {children}
+      {hint && <span className="mt-1 block text-xs text-stone-400">{hint}</span>}
     </label>
   )
 }
@@ -104,13 +105,14 @@ export function MenuItem({ onClick, children, danger }: { onClick: () => void; c
 const statusStyles: Record<string, string> = {
   draft: 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300',
   sent: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+  partial: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
   paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
   overdue: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
 }
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${statusStyles[status]}`}>
-      {label ?? status}
+      {label ?? (status === 'partial' ? 'partly paid' : status)}
     </span>
   )
 }

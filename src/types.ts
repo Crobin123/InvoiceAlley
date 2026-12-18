@@ -52,6 +52,10 @@ export interface Doc {
   discount: number
   shipping: number
   amountPaid: number
+  /** Deposit requested up front, as a % of the total (0 = none). */
+  depositPercent: number
+  /** Date the document was marked paid (YYYY-MM-DD), for "paid this month". */
+  paidAt: string
   notes: string
   terms: string
   payment: string

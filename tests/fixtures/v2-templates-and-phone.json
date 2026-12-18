@@ -1,0 +1,103 @@
+{
+ "state": {
+  "docs": [
+   {
+    "id": "6aa01df1-d022-4cd0-9fb4-4bd10df9615f",
+    "type": "invoice",
+    "number": "INV-0001",
+    "status": "draft",
+    "issueDate": "2026-12-18",
+    "dueDate": "2027-01-01",
+    "currency": "USD",
+    "locale": "en-US",
+    "language": "en",
+    "columns": "standard",
+    "from": {
+     "name": "Northwind Studio",
+     "email": "",
+     "phone": "",
+     "address": "",
+     "taxId": ""
+    },
+    "to": {
+     "name": "Acme Corp",
+     "email": "",
+     "phone": "",
+     "address": "",
+     "taxId": ""
+    },
+    "logo": "",
+    "items": [
+     {
+      "id": "cfdb1af1-28ab-451f-a94f-3b96ccdf3c93",
+      "description": "Website design",
+      "qty": 1,
+      "rate": 1200
+     }
+    ],
+    "taxLabel": "Tax",
+    "taxRate": 0,
+    "discountType": "percent",
+    "discount": 0,
+    "shipping": 0,
+    "amountPaid": 0,
+    "notes": "Thank you for your business!",
+    "terms": "",
+    "payment": "",
+    "signature": "",
+    "signatureName": "",
+    "template": "modern",
+    "accent": "#0f766e",
+    "createdAt": 1797567452210,
+    "updatedAt": 1797567453793
+   }
+  ],
+  "currentId": "6aa01df1-d022-4cd0-9fb4-4bd10df9615f",
+  "profile": {
+   "from": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "address": "",
+    "taxId": ""
+   },
+   "logo": "",
+   "currency": "USD",
+   "locale": "en-US",
+   "language": "en",
+   "template": "modern",
+   "accent": "#0f766e",
+   "taxLabel": "Tax",
+   "taxRate": 0,
+   "dueDays": 14,
+   "notes": "Thank you for your business!",
+   "terms": "",
+   "payment": "",
+   "signature": "",
+   "signatureName": "",
+   "prefixes": {
+    "invoice": "INV-",
+    "quote": "QUO-",
+    "estimate": "EST-",
+    "proforma": "PRO-",
+    "receipt": "REC-",
+    "credit": "CRN-",
+    "po": "PO-"
+   },
+   "next": {
+    "invoice": 2,
+    "quote": 1,
+    "estimate": 1,
+    "proforma": 1,
+    "receipt": 1,
+    "credit": 1,
+    "po": 1
+   }
+  },
+  "clients": [],
+  "catalog": [],
+  "dark": false,
+  "welcomeDismissed": false
+ },
+ "version": 2
+}

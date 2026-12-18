@@ -1,0 +1,106 @@
+{
+ "state": {
+  "docs": [
+   {
+    "id": "75e8c035-e947-4ada-ae11-7d706ab97fcf",
+    "type": "invoice",
+    "number": "INV-0001",
+    "status": "draft",
+    "issueDate": "2026-12-18",
+    "dueDate": "2027-01-01",
+    "currency": "USD",
+    "locale": "en-US",
+    "language": "en",
+    "columns": "standard",
+    "from": {
+     "name": "Northwind Studio",
+     "email": "",
+     "phone": "",
+     "address": "",
+     "taxId": ""
+    },
+    "to": {
+     "name": "Acme Corp",
+     "email": "",
+     "phone": "",
+     "address": "",
+     "taxId": ""
+    },
+    "logo": "",
+    "items": [
+     {
+      "id": "f897fcd6-37f4-4a97-aed5-6849d977720e",
+      "description": "Website design",
+      "qty": 1,
+      "rate": 1200
+     }
+    ],
+    "taxLabel": "Tax",
+    "taxRate": 0,
+    "discountType": "percent",
+    "discount": 0,
+    "shipping": 0,
+    "amountPaid": 0,
+    "notes": "Thank you for your business!",
+    "terms": "",
+    "payment": "",
+    "paymentLink": "",
+    "showQr": true,
+    "signature": "",
+    "signatureName": "",
+    "template": "modern",
+    "accent": "#0f766e",
+    "createdAt": 1797567456688,
+    "updatedAt": 1797567458251
+   }
+  ],
+  "currentId": "75e8c035-e947-4ada-ae11-7d706ab97fcf",
+  "profile": {
+   "from": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "address": "",
+    "taxId": ""
+   },
+   "logo": "",
+   "currency": "USD",
+   "locale": "en-US",
+   "language": "en",
+   "template": "modern",
+   "accent": "#0f766e",
+   "taxLabel": "Tax",
+   "taxRate": 0,
+   "dueDays": 14,
+   "notes": "Thank you for your business!",
+   "terms": "",
+   "payment": "",
+   "paymentLink": "",
+   "signature": "",
+   "signatureName": "",
+   "prefixes": {
+    "invoice": "INV-",
+    "quote": "QUO-",
+    "estimate": "EST-",
+    "proforma": "PRO-",
+    "receipt": "REC-",
+    "credit": "CRN-",
+    "po": "PO-"
+   },
+   "next": {
+    "invoice": 2,
+    "quote": 1,
+    "estimate": 1,
+    "proforma": 1,
+    "receipt": 1,
+    "credit": 1,
+    "po": 1
+   }
+  },
+  "clients": [],
+  "catalog": [],
+  "dark": false,
+  "welcomeDismissed": false
+ },
+ "version": 2
+}

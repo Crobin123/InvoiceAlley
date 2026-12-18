@@ -397,6 +397,12 @@ function TotalsBlock({
             <span className="tabular-nums">−{m(t.paid)}</span>
           </div>
         )}
+        {t.deposit > 0 && (
+          <div className="flex justify-between px-1 py-1.5 font-medium" style={{ color: pal.accent }}>
+            <span>{`${s.deposit} (${t.depositPct}%)`}</span>
+            <span className="tabular-nums">{m(t.deposit)}</span>
+          </div>
+        )}
         {(doc.type === 'invoice' || minimal) && (
           <div
             className="mt-2 flex items-center justify-between rounded-lg px-3 py-2.5 font-bold"

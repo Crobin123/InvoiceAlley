@@ -1,0 +1,89 @@
+{
+ "state": {
+  "docs": [
+   {
+    "id": "481e993b-e110-452f-9025-d5334130b33b",
+    "type": "invoice",
+    "number": "INV-0001",
+    "status": "draft",
+    "issueDate": "2026-12-18",
+    "dueDate": "2027-01-01",
+    "currency": "USD",
+    "locale": "en-US",
+    "from": {
+     "name": "Northwind Studio",
+     "email": "",
+     "phone": "",
+     "address": "",
+     "taxId": ""
+    },
+    "to": {
+     "name": "Acme Corp",
+     "email": "",
+     "phone": "",
+     "address": "",
+     "taxId": ""
+    },
+    "logo": "",
+    "items": [
+     {
+      "id": "f1a6cfe7-d8af-481e-bc8e-a7612bdd893d",
+      "description": "Website design",
+      "qty": 1,
+      "rate": 1200
+     }
+    ],
+    "taxLabel": "Tax",
+    "taxRate": 0,
+    "discountType": "percent",
+    "discount": 0,
+    "shipping": 0,
+    "amountPaid": 0,
+    "notes": "Thank you for your business!",
+    "terms": "",
+    "payment": "",
+    "template": "modern",
+    "accent": "#0f766e",
+    "createdAt": 1797567447698,
+    "updatedAt": 1797567449279
+   }
+  ],
+  "currentId": "481e993b-e110-452f-9025-d5334130b33b",
+  "profile": {
+   "from": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "address": "",
+    "taxId": ""
+   },
+   "logo": "",
+   "currency": "USD",
+   "locale": "en-US",
+   "template": "modern",
+   "accent": "#0f766e",
+   "taxLabel": "Tax",
+   "taxRate": 0,
+   "dueDays": 14,
+   "notes": "Thank you for your business!",
+   "terms": "",
+   "payment": "",
+   "prefixes": {
+    "invoice": "INV-",
+    "quote": "QUO-",
+    "receipt": "REC-",
+    "credit": "CRN-"
+   },
+   "next": {
+    "invoice": 2,
+    "quote": 1,
+    "receipt": 1,
+    "credit": 1
+   }
+  },
+  "clients": [],
+  "catalog": [],
+  "dark": false
+ },
+ "version": 1
+}

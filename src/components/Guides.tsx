@@ -100,8 +100,8 @@ export const ARTICLES: Article[] = [
               <B>Choose a design and color,</B> add your payment details and, if you like, your signature.
             </>,
             <>
-              <B>Click "Download PDF"</B> and email it to your client, or use <B>Print</B> to print it or save it as a PDF from your
-              browser.
+              <B>Click "Email"</B> to download the PDF and open your email app with a ready-written message, or click{' '}
+              <B>Download PDF</B> or <B>Print</B>.
             </>,
           ]}
         />
@@ -316,8 +316,12 @@ export const ARTICLES: Article[] = [
               <B>Shipping:</B> a flat delivery or travel charge added after tax.
             </>,
             <>
+              <B>Deposit required:</B> on quotes, estimates and invoices, enter a percentage (for example 50) to show how much
+              must be paid up front. The deposit amount appears under the total.
+            </>,
+            <>
               <B>Amount already paid:</B> for deposits and instalments. The invoice shows the total, the amount paid and the{' '}
-              <B>balance due</B>.
+              <B>balance due</B>, and the Documents page marks it <B>partly paid</B>.
             </>,
           ]}
         />
@@ -391,7 +395,9 @@ export const ARTICLES: Article[] = [
         <H3>Track what's been paid</H3>
         <P>
           The <B>Documents</B> page lists everything you've made, with totals for outstanding, overdue and paid this month. Mark
-          documents as sent or paid from the ••• menu. Sent invoices past their due date are flagged as <B>overdue</B> automatically.
+          documents as sent or paid from the ••• menu. Sent invoices past their due date are flagged as <B>overdue</B> automatically,
+          and sent invoices with a payment recorded show as <B>partly paid</B>. <B>Paid this month</B> counts invoices by the day
+          you marked them paid.
           You can also duplicate a document or export a CSV for your accountant.
         </P>
         <Btn onClick={() => a.go('documents')}>Go to Documents</Btn>
@@ -508,7 +514,7 @@ export const FAQ: [string, string][] = [
   ['Where is my data stored?', 'Only on your device, in your browser\'s storage. Nothing is uploaded to a server. See "Your data, privacy and backups" for how to make a backup.'],
   ['Can I use it on my phone or tablet?', 'Yes. The editor works on any screen size. Tap "Preview" to see the page, and you can even draw your signature with your finger.'],
   ['Can I edit an invoice after downloading it?', 'Yes. Open it from the Documents page, make your changes and download it again.'],
-  ['How do I send the invoice to my client?', 'Click "Download PDF", then attach the file to an email or message. Print works too.'],
+  ['How do I send the invoice to my client?', 'Click "Email": the PDF downloads and your email app opens with the subject and a short message already written, so you only attach the file and press send. You can also click "Download PDF" and send it any way you like.'],
   ['Can I add my own logo?', 'Yes. Click "Add logo" in the "Your business" section. PNG, JPG and SVG all work.'],
   ['Can my clients pay online from the invoice?', 'Yes. Add your PayPal, Venmo, Stripe or other payment link in "Notes & payment". It appears as a clickable link and a QR code clients can scan. Payments go directly to you.'],
   ['Does it work offline?', 'Yes. After your first visit, InvoiceAlley works without an internet connection. You can also install it as an app with the "Install app" button, or "Add to Home Screen" on your phone.'],

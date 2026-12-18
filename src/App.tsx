@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  BookOpen, ChevronDown, Download, Eye, FileText, LayoutTemplate, Loader2, Lock, Moon, Pencil, Plus, Printer,
+  BookOpen, ChevronDown, Download, Eye, FileText, LayoutTemplate, Loader2, Lock, Mail, Moon, Pencil, Plus, Printer,
   MonitorDown, Settings as Cog, Sparkles, Sun, Users, X,
 } from 'lucide-react'
 import { useStore } from './store'
-import { DOC_TYPES, docLabel } from './lib/format'
+import { DOC_TYPES, docLabel, fmtDate, money, normalizeUrl, totals } from './lib/format'
 import { downloadPdf } from './lib/pdf'
 import DocumentPage, { PAGE_H, PAGE_W } from './components/DocumentPage'
 import Editor from './components/Editor'
@@ -245,14 +245,46 @@ function Welcome() {
   )
 }
 
+/** Subject and message for emailing a document to the client. */
+function emailMessage(doc: Doc) {
+  const label = docLabel(doc.type)
+  const t = totals(doc)
+  const m = (n: number) => money(n, doc.currency, doc.locale)
+  const d = (iso: string) => fmtDate(iso, doc.locale)
+  const what = `${label.toLowerCase()} ${doc.number}`.trim()
+  const subject = `${label} ${doc.number}${doc.from.name ? ` from ${doc.from.name}` : ''}`.trim()
+  let detail = ''
+  if (doc.type === 'invoice') detail = ` for ${m(t.due)}${doc.dueDate ? `, due ${d(doc.dueDate)}` : ''}`
+  else if (doc.type === 'quote' || doc.type === 'estimate' || doc.type === 'proforma')
+    detail = ` for ${m(t.total)}${doc.dueDate ? `, valid until ${d(doc.dueDate)}` : ''}`
+  else if (doc.type === 'receipt') detail = ` for your payment of ${m(t.total)}`
+  else if (doc.type === 'po') detail = doc.dueDate ? ` with delivery requested by ${d(doc.dueDate)}` : ''
+  else detail = ` for ${m(t.total)}`
+  const lines = [
+    `Hi${doc.to.name ? ' ' + doc.to.name : ''},`,
+    '',
+    `Please find attached ${what}${detail}.`,
+  ]
+  if (t.deposit > 0) lines.push(`A deposit of ${m(t.deposit)} (${t.depositPct}%) is required to get started.`)
+  if (doc.paymentLink.trim() && doc.type !== 'receipt' && doc.type !== 'credit' && doc.type !== 'po')
+    lines.push('', `You can pay online here: ${normalizeUrl(doc.paymentLink)}`)
+  lines.push('', doc.type === 'receipt' ? 'Thank you for your business!' : 'Please let me know if you have any questions.', '', 'Thank you,', doc.from.name || '')
+  return { subject, body: lines.join('\n').trim() }
+}
+
 function EditorView({ doc }: { doc: Doc }) {
   const [busy, setBusy] = useState(false)
   const [mobilePreview, setMobilePreview] = useState(false)
+  const [busyEmail, setBusyEmail] = useState(false)
+  const setStatus = useStore((s) => s.setStatus)
+  const makePdf = async () => {
+    const name = `${doc.number || docLabel(doc.type)}${doc.to.name ? ' - ' + doc.to.name : ''}`
+    await downloadPdf(name, { title: `${docLabel(doc.type)} ${doc.number}`, author: doc.from.name, subject: doc.to.name ? `${docLabel(doc.type)} for ${doc.to.name}` : '' })
+  }
   const pdf = async () => {
     setBusy(true)
     try {
-      const name = `${doc.number || docLabel(doc.type)}${doc.to.name ? ' - ' + doc.to.name : ''}`
-      await downloadPdf(name, { title: `${docLabel(doc.type)} ${doc.number}`, author: doc.from.name, subject: doc.to.name ? `${docLabel(doc.type)} for ${doc.to.name}` : '' })
+      await makePdf()
       toast('PDF downloaded')
     } catch (e) {
       console.error(e)
@@ -261,10 +293,30 @@ function EditorView({ doc }: { doc: Doc }) {
       setBusy(false)
     }
   }
+  // Downloads the PDF, then opens the visitor's email app with a ready-written message to attach it to.
+  const email = async () => {
+    setBusyEmail(true)
+    try {
+      await makePdf()
+    } catch (e) {
+      console.error(e)
+      toast('Could not create the PDF. Try Print → Save as PDF instead.')
+      setBusyEmail(false)
+      return
+    }
+    setBusyEmail(false)
+    const { subject, body } = emailMessage(doc)
+    window.location.href = `mailto:${encodeURIComponent(doc.to.email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    if (doc.status === 'draft' && doc.type !== 'receipt') setStatus(doc.id, 'sent')
+    toast('PDF downloaded. Attach it to the email that just opened.')
+  }
   const actions = (
     <div className="flex items-center gap-2">
       <button className="btn-outline" onClick={() => window.print()} title="Print or save as PDF">
         <Printer size={16} /> <span className="hidden sm:inline">Print</span>
+      </button>
+      <button className="btn-outline" onClick={email} disabled={busyEmail} title="Download the PDF and write an email to your client">
+        {busyEmail ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />} <span className="hidden sm:inline">Email</span>
       </button>
       <button className="btn-primary" onClick={pdf} disabled={busy}>
         {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Download PDF

@@ -43,7 +43,9 @@ const secondDateDays = (type: DocType, dueDays: number) =>
 
 /** Fills in fields added in later versions so older saved data keeps working. */
 export function normalizeDoc(d: Partial<Doc>): Doc {
-  const defaults: Pick<Doc, 'language' | 'columns' | 'signature' | 'signatureName' | 'paymentLink' | 'showQr'> = {
+  const defaults: Pick<Doc, 'language' | 'columns' | 'signature' | 'signatureName' | 'paymentLink' | 'showQr' | 'depositPercent' | 'paidAt'> = {
+    depositPercent: 0,
+    paidAt: '',
     language: 'en',
     columns: 'standard',
     signature: '',
@@ -143,6 +145,8 @@ export const useStore = create<State>()(
           discount: 0,
           shipping: 0,
           amountPaid: 0,
+          paidAt: '',
+          depositPercent: 0,
           notes: p.notes,
           terms: p.terms,
           payment: p.payment,
@@ -182,7 +186,12 @@ export const useStore = create<State>()(
 
       updateDoc: (id, patch) =>
         set((s) => ({
-          docs: s.docs.map((d) => (d.id === id ? { ...d, ...patch, updatedAt: Date.now() } : d)),
+          docs: s.docs.map((d) => {
+            if (d.id !== id) return d
+            // Remember when a document became paid, so "Paid this month" counts it in the right month.
+            const paidAt = patch.status === undefined ? d.paidAt : patch.status === 'paid' ? (d.status === 'paid' && d.paidAt) || today() : ''
+            return { ...d, ...patch, paidAt, updatedAt: Date.now() }
+          }),
         })),
 
       deleteDoc: (id) =>
@@ -200,6 +209,7 @@ export const useStore = create<State>()(
           items: d.items.map((i) => ({ ...i, id: uid() })),
           status: d.type === 'receipt' ? 'paid' : 'draft',
           amountPaid: 0,
+          paidAt: '',
           issueDate: issue,
           dueDate: hasSecondDate(d.type) ? addDays(issue, secondDateDays(d.type, get().profile.dueDays)) : '',
           createdAt: Date.now(),
@@ -215,6 +225,7 @@ export const useStore = create<State>()(
           items: d.items.map((i) => ({ ...i, id: uid() })),
           status: type === 'receipt' ? 'paid' : 'draft',
           amountPaid: 0,
+          paidAt: '',
           issueDate: issue,
           dueDate: hasSecondDate(type) ? addDays(issue, secondDateDays(type, get().profile.dueDays)) : '',
           createdAt: Date.now(),

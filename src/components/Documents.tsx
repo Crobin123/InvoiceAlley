@@ -10,7 +10,7 @@ export default function Documents({ onOpen }: { onOpen: (id: string) => void }) 
   const { docs, setStatus, duplicateDoc, deleteDoc, convertDoc } = useStore()
   const [q, setQ] = useState('')
   const [type, setType] = useState<'all' | DocType>('all')
-  const [status, setStatusF] = useState<'all' | 'draft' | 'sent' | 'paid' | 'overdue'>('all')
+  const [status, setStatusF] = useState<'all' | 'draft' | 'sent' | 'partial' | 'paid' | 'overdue'>('all')
 
   const rows = useMemo(
     () =>
@@ -35,12 +35,12 @@ export default function Documents({ onOpen }: { onOpen: (id: string) => void }) 
       const t = totals(d)
       const s = effectiveStatus(d)
       const b = (by[d.currency] ??= { outstanding: 0, overdue: 0, paid: 0, locale: d.locale })
-      if (s === 'sent' || s === 'overdue') b.outstanding += t.due
+      if (s === 'sent' || s === 'partial' || s === 'overdue') b.outstanding += t.due
       if (s === 'overdue') {
         b.overdue += t.due
         overdueCount++
       }
-      if (s === 'paid' && d.issueDate >= monthStart) b.paid += t.total
+      if (s === 'paid' && (d.paidAt || d.issueDate) >= monthStart) b.paid += t.total
     }
     return { by: Object.entries(by), overdueCount }
   }, [docs])
@@ -97,6 +97,7 @@ export default function Documents({ onOpen }: { onOpen: (id: string) => void }) 
             <option value="draft">Draft</option>
             <option value="sent">Sent</option>
             <option value="overdue">Overdue</option>
+            <option value="partial">Partly paid</option>
             <option value="paid">Paid</option>
           </select>
         </div>

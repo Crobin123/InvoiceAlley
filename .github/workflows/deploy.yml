@@ -32,6 +32,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Safety checks: open every page in a real browser, load data saved by older versions and make an invoice.
+      # If anything fails, this job stops here and the live site is left unchanged.
+      - name: Install browser for safety checks
+        run: npx playwright install --with-deps chromium
+      - name: Safety checks
+        run: npm test
       - id: indexnow
         name: Find new or changed pages for IndexNow
         continue-on-error: true
