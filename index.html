@@ -11,6 +11,16 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
       try { if (JSON.parse(localStorage.getItem('invoicealley') || '{}').state?.dark) document.documentElement.classList.add('dark') } catch (e) {}
+      // Safety net: if an out-of-date page asks for app files an update replaced, reload once with fresh files.
+      addEventListener('error', function (e) {
+        var t = e.target, src = t && (t.src || t.href)
+        if (!src || src.indexOf(location.origin + '/assets/') !== 0) return
+        try { if (sessionStorage.getItem('ia-reloaded')) return; sessionStorage.setItem('ia-reloaded', '1') } catch (x) { return }
+        var go = function () { location.reload() }
+        if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister() })) }).then(go, go)
+        else go()
+      }, true)
+      addEventListener('load', function () { setTimeout(function () { try { sessionStorage.removeItem('ia-reloaded') } catch (x) {} }, 5000) })
     </script>
   </head>
   <body>

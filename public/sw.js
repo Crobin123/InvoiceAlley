@@ -24,9 +24,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
 
   // Pages: try the network first so updates show up, fall back to the saved copy offline.
+  // no-cache: always check with the server, so a page never points to files an update removed.
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           const copy = res.clone()
           if (res.ok) caches.open(CACHE).then((c) => c.put(req, copy))
