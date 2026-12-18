@@ -1,5 +1,8 @@
 import { useRef } from 'react'
-import { Building2, Database, Download, Hash, ImagePlus, Palette, SlidersHorizontal, Trash2, Upload, X } from 'lucide-react'
+import { Building2, Database, Download, Hash, ImagePlus, Palette, PenLine, SlidersHorizontal, Trash2, Upload, X } from 'lucide-react'
+import SignaturePad from './SignaturePad'
+import { LANGUAGES } from '../lib/i18n'
+import type { LangId } from '../types'
 import { formatNumber, useStore } from '../store'
 import { CURRENCIES, DOC_TYPES, LOCALES } from '../lib/format'
 import { downloadFile, readLogo } from '../lib/pdf'
@@ -66,6 +69,15 @@ export default function Settings() {
               ))}
             </select>
           </Field>
+          <Field label="Document language">
+            <select className="input" value={p.language} onChange={(e) => updateProfile({ language: e.target.value as LangId })}>
+              {LANGUAGES.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Field label="Payment due (days)">
             <NumberInput value={p.dueDays} onChange={(dueDays) => updateProfile({ dueDays: Math.max(0, Math.round(dueDays)) })} />
           </Field>
@@ -87,6 +99,13 @@ export default function Settings() {
             <textarea rows={2} className="input" value={p.terms} onChange={(e) => updateProfile({ terms: e.target.value })} />
           </Field>
         </div>
+      </Section>
+
+      <Section title="Default signature" icon={<PenLine size={16} />}>
+        <SignaturePad value={p.signature} onChange={(signature) => updateProfile({ signature })} />
+        <Field label="Name and title under the signature (optional)" className="mt-3">
+          <input className="input" placeholder="e.g. Jane Smith, Director" value={p.signatureName} onChange={(e) => updateProfile({ signatureName: e.target.value })} />
+        </Field>
       </Section>
 
       <Section title="Numbering" icon={<Hash size={16} />}>

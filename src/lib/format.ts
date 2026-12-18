@@ -1,13 +1,21 @@
 import type { Doc, DocType } from '../types'
 
-export const DOC_TYPES: { id: DocType; label: string; short: string }[] = [
-  { id: 'invoice', label: 'Invoice', short: 'Invoice' },
-  { id: 'quote', label: 'Quote', short: 'Quote' },
-  { id: 'receipt', label: 'Receipt', short: 'Receipt' },
-  { id: 'credit', label: 'Credit Note', short: 'Credit' },
+export const DOC_TYPES: { id: DocType; label: string; short: string; hint: string }[] = [
+  { id: 'invoice', label: 'Invoice', short: 'Invoice', hint: 'Request payment for work or goods' },
+  { id: 'quote', label: 'Quote', short: 'Quote', hint: 'A fixed price offer before work starts' },
+  { id: 'estimate', label: 'Estimate', short: 'Estimate', hint: 'An approximate cost that may change' },
+  { id: 'proforma', label: 'Proforma Invoice', short: 'Proforma', hint: 'A preliminary invoice, often for customs or prepayment' },
+  { id: 'receipt', label: 'Receipt', short: 'Receipt', hint: 'Proof that a payment was received' },
+  { id: 'credit', label: 'Credit Note', short: 'Credit', hint: 'Refund or reduce an earlier invoice' },
+  { id: 'po', label: 'Purchase Order', short: 'PO', hint: 'Order goods or services from a supplier' },
 ]
 
-export const docLabel = (t: DocType) => DOC_TYPES.find((d) => d.id === t)!.label
+export const docLabel = (t: DocType) => DOC_TYPES.find((d) => d.id === t)?.label ?? 'Document'
+
+/** Document types that have a "valid until" / "due" style second date. */
+export const hasSecondDate = (t: DocType) => t === 'invoice' || t === 'quote' || t === 'estimate' || t === 'proforma' || t === 'po'
+/** Offer-like documents whose "paid" status reads as "accepted". */
+export const isOffer = (t: DocType) => t === 'quote' || t === 'estimate' || t === 'proforma'
 
 export const CURRENCIES = [
   'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'JPY', 'CNY', 'INR', 'SGD', 'HKD',

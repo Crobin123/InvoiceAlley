@@ -1,6 +1,8 @@
-export type DocType = 'invoice' | 'quote' | 'receipt' | 'credit'
+export type DocType = 'invoice' | 'quote' | 'estimate' | 'proforma' | 'receipt' | 'credit' | 'po'
 export type Status = 'draft' | 'sent' | 'paid'
-export type TemplateId = 'classic' | 'modern' | 'minimal' | 'bold'
+export type TemplateId = 'classic' | 'modern' | 'minimal' | 'bold' | 'midnight'
+export type Columns = 'standard' | 'hourly' | 'daily' | 'products'
+export type LangId = 'en' | 'es' | 'fr' | 'de' | 'it' | 'pt' | 'nl' | 'sv' | 'pl' | 'tr' | 'id' | 'ja'
 
 export interface Party {
   name: string
@@ -36,6 +38,8 @@ export interface Doc {
   dueDate: string
   currency: string
   locale: string
+  language: LangId
+  columns: Columns
   from: Party
   to: Party
   logo: string
@@ -49,6 +53,8 @@ export interface Doc {
   notes: string
   terms: string
   payment: string
+  signature: string
+  signatureName: string
   template: TemplateId
   accent: string
   createdAt: number
@@ -60,6 +66,7 @@ export interface Profile {
   logo: string
   currency: string
   locale: string
+  language: LangId
   template: TemplateId
   accent: string
   taxLabel: string
@@ -68,6 +75,8 @@ export interface Profile {
   notes: string
   terms: string
   payment: string
+  signature: string
+  signatureName: string
   prefixes: Record<DocType, string>
   next: Record<DocType, number>
 }

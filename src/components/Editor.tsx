@@ -1,11 +1,13 @@
 import { useRef } from 'react'
 import {
-  ArrowDown, ArrowUp, Bookmark, Building2, FileText, ImagePlus, ListPlus, Palette, Plus,
+  ArrowDown, ArrowUp, Bookmark, Building2, FileText, ImagePlus, ListPlus, Palette, PenLine, Plus,
   Receipt, Save, StickyNote, Trash2, UserRound, X,
 } from 'lucide-react'
+import SignaturePad from './SignaturePad'
+import { COLUMN_OPTIONS, LANGUAGES, columnLabels, strings } from '../lib/i18n'
 import type { Doc, DocType, LineItem, Party, TemplateId } from '../types'
 import { useStore } from '../store'
-import { CURRENCIES, DOC_TYPES, LOCALES, money, totals, uid } from '../lib/format'
+import { CURRENCIES, DOC_TYPES, LOCALES, hasSecondDate, isOffer, money, totals, uid } from '../lib/format'
 import { readLogo } from '../lib/pdf'
 import { Field, NumberInput, Section, toast } from './ui'
 
@@ -16,6 +18,7 @@ export const TEMPLATES: { id: TemplateId; name: string; hint: string }[] = [
   { id: 'classic', name: 'Classic', hint: 'Timeless & clean' },
   { id: 'minimal', name: 'Minimal', hint: 'Elegant serif' },
   { id: 'bold', name: 'Sidebar', hint: 'Statement layout' },
+  { id: 'midnight', name: 'Midnight', hint: 'Dark mode design' },
 ]
 
 export default function Editor({ doc }: { doc: Doc }) {
@@ -35,6 +38,13 @@ export default function Editor({ doc }: { doc: Doc }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const t = totals(doc)
   const m = (n: number) => money(n, doc.currency, doc.locale)
+  const [qtyLabel, rateLabel] = columnLabels(strings('en'), doc.columns)
+  const changeLanguage = (language: Doc['language']) => {
+    const lang = LANGUAGES.find((l) => l.id === language)!
+    // Switch number/date format too, unless it already matches the language.
+    const locale = doc.locale.split('-')[0] === language ? doc.locale : lang.locale
+    up({ language, locale })
+  }
 
   const changeType = (type: DocType) => {
     if (type === doc.type) return
@@ -50,12 +60,13 @@ export default function Editor({ doc }: { doc: Doc }) {
   return (
     <div className="space-y-4">
       <Section title="Document" icon={<FileText size={16} />}>
-        <div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-stone-100 p-1 dark:bg-stone-800">
+        <div className="mb-4 flex flex-wrap gap-1 rounded-xl bg-stone-100 p-1 dark:bg-stone-800">
           {DOC_TYPES.map((d) => (
             <button
               key={d.id}
+              title={d.hint}
               onClick={() => changeType(d.id)}
-              className={`cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium transition sm:text-sm ${
+              className={`flex-1 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition sm:text-sm ${
                 doc.type === d.id
                   ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-950 dark:text-white'
                   : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
@@ -72,8 +83,8 @@ export default function Editor({ doc }: { doc: Doc }) {
           <Field label={doc.type === 'receipt' ? 'Payment date' : 'Issue date'}>
             <input type="date" className="input" value={doc.issueDate} onChange={(e) => up({ issueDate: e.target.value })} />
           </Field>
-          {(doc.type === 'invoice' || doc.type === 'quote') && (
-            <Field label={doc.type === 'quote' ? 'Valid until' : 'Due date'}>
+          {hasSecondDate(doc.type) && (
+            <Field label={doc.type === 'invoice' ? 'Due date' : doc.type === 'po' ? 'Delivery date' : 'Valid until'}>
               <input type="date" className="input" value={doc.dueDate} onChange={(e) => up({ dueDate: e.target.value })} />
             </Field>
           )}
@@ -94,12 +105,21 @@ export default function Editor({ doc }: { doc: Doc }) {
               ))}
             </select>
           </Field>
+          <Field label="Document language">
+            <select className="input" value={doc.language} onChange={(e) => changeLanguage(e.target.value as Doc['language'])}>
+              {LANGUAGES.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </Field>
           {doc.type !== 'receipt' && (
             <Field label="Status">
               <select className="input" value={doc.status} onChange={(e) => up({ status: e.target.value as Doc['status'] })}>
                 <option value="draft">Draft</option>
                 <option value="sent">Sent</option>
-                <option value="paid">{doc.type === 'quote' ? 'Accepted' : 'Paid'}</option>
+                <option value="paid">{isOffer(doc.type) ? 'Accepted' : 'Paid'}</option>
               </select>
             </Field>
           )}
@@ -163,7 +183,7 @@ export default function Editor({ doc }: { doc: Doc }) {
       </Section>
 
       <Section
-        title={doc.type === 'quote' ? 'Prepared for' : 'Bill to'}
+        title={doc.type === 'po' ? 'Vendor (supplier)' : isOffer(doc.type) ? 'Prepared for' : 'Bill to'}
         icon={<UserRound size={16} />}
         right={
           <button
@@ -229,10 +249,26 @@ export default function Editor({ doc }: { doc: Doc }) {
           ) : null
         }
       >
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+          <span>Columns:</span>
+          {COLUMN_OPTIONS.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => up({ columns: c.id })}
+              className={`cursor-pointer rounded-full border px-2.5 py-1 transition ${
+                doc.columns === c.id
+                  ? 'border-brand-600 bg-brand-50 font-medium text-brand-800 dark:bg-brand-800/20 dark:text-brand-100'
+                  : 'border-stone-200 hover:border-stone-300 dark:border-stone-700'
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
         <div className="hidden grid-cols-[1fr_72px_104px_96px_76px] gap-2 px-1 pb-2 text-xs font-medium text-stone-400 sm:grid">
           <span>Description</span>
-          <span className="text-right">Qty</span>
-          <span className="text-right">Rate</span>
+          <span className="text-right">{qtyLabel}</span>
+          <span className="text-right">{rateLabel}</span>
           <span className="text-right">Amount</span>
           <span />
         </div>
@@ -249,8 +285,8 @@ export default function Editor({ doc }: { doc: Doc }) {
                 value={i.description}
                 onChange={(e) => upItem(i.id, { description: e.target.value })}
               />
-              <NumberInput className="text-right" value={i.qty} onChange={(qty) => upItem(i.id, { qty })} aria-label="Quantity" />
-              <NumberInput className="text-right" value={i.rate} onChange={(rate) => upItem(i.id, { rate })} aria-label="Rate" />
+              <NumberInput className="text-right" value={i.qty} onChange={(qty) => upItem(i.id, { qty })} aria-label={qtyLabel} placeholder={qtyLabel} />
+              <NumberInput className="text-right" value={i.rate} onChange={(rate) => upItem(i.id, { rate })} aria-label={rateLabel} placeholder={rateLabel} />
               <div className="flex items-center justify-end px-1 py-2 text-sm font-medium tabular-nums text-stone-900 dark:text-white">
                 {m(i.qty * i.rate)}
               </div>
@@ -335,7 +371,7 @@ export default function Editor({ doc }: { doc: Doc }) {
 
       <Section title="Notes & payment" icon={<StickyNote size={16} />}>
         <div className="space-y-3">
-          {(doc.type === 'invoice' || doc.type === 'quote') && (
+          {doc.type !== 'receipt' && doc.type !== 'credit' && doc.type !== 'po' && (
             <Field label="Payment details">
               <textarea
                 rows={3}
@@ -359,6 +395,33 @@ export default function Editor({ doc }: { doc: Doc }) {
             />
           </Field>
         </div>
+      </Section>
+
+      <Section
+        title="Signature"
+        icon={<PenLine size={16} />}
+        right={
+          <button
+            className="btn-ghost px-2 py-1 text-xs"
+            disabled={!doc.signature && !doc.signatureName}
+            onClick={() => {
+              updateProfile({ signature: doc.signature, signatureName: doc.signatureName })
+              toast('Signature saved for new documents')
+            }}
+          >
+            <Save size={14} /> Save as default
+          </button>
+        }
+      >
+        <SignaturePad value={doc.signature} onChange={(signature) => up({ signature })} />
+        <Field label="Name and title under the signature (optional)" className="mt-3">
+          <input
+            className="input"
+            placeholder="e.g. Jane Smith, Director"
+            value={doc.signatureName}
+            onChange={(e) => up({ signatureName: e.target.value })}
+          />
+        </Field>
       </Section>
 
       <Section title="Design" icon={<Palette size={16} />}>
@@ -425,7 +488,7 @@ export function DesignPicker({
 }) {
   return (
     <div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {TEMPLATES.map((tp) => (
           <button
             key={tp.id}
@@ -465,18 +528,19 @@ export function DesignPicker({
 function TemplateThumb({ id, accent }: { id: TemplateId; accent: string }) {
   const line = (w: string, c = '#e7e5e4') => <div className="h-1 rounded" style={{ width: w, background: c }} />
   return (
-    <div className="flex aspect-[3/4] w-full overflow-hidden rounded-md border border-stone-200 bg-white">
+    <div className={`flex aspect-[3/4] w-full overflow-hidden rounded-md border ${id === 'midnight' ? 'border-stone-700 bg-[#0f1115]' : 'border-stone-200 bg-white'}`}>
       {id === 'bold' && <div className="w-1/3" style={{ background: accent + '22' }} />}
       <div className="flex flex-1 flex-col gap-1.5">
         {id === 'modern' && <div className="h-1/4" style={{ background: accent }} />}
         {id === 'classic' && <div className="h-1" style={{ background: accent }} />}
+        {id === 'midnight' && <div className="h-1/5 border-b-2" style={{ borderColor: accent }} />}
         <div className="flex flex-1 flex-col gap-1.5 p-2">
-          {id !== 'modern' && line('55%', id === 'minimal' ? '#57534e' : accent)}
-          {line('35%')}
+          {id !== 'modern' && id !== 'midnight' && line('55%', id === 'minimal' ? '#57534e' : accent)}
+          {line('35%', id === 'midnight' ? '#2b2f36' : undefined)}
           <div className="mt-1.5 h-1.5 rounded-sm" style={{ background: id === 'minimal' ? '#e7e5e4' : accent + (id === 'modern' ? '' : '55') }} />
-          {line('100%')}
-          {line('100%')}
-          {line('100%')}
+          {line('100%', id === 'midnight' ? '#2b2f36' : undefined)}
+          {line('100%', id === 'midnight' ? '#2b2f36' : undefined)}
+          {line('100%', id === 'midnight' ? '#2b2f36' : undefined)}
           <div className="mt-auto self-end">{line('40px', accent)}</div>
         </div>
       </div>

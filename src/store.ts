@@ -1,7 +1,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { CatalogItem, Client, Doc, DocType, Party, Profile, Status } from './types'
-import { addDays, today, uid } from './lib/format'
+import type { CatalogItem, Client, Doc, DocType, LangId, Party, Profile, Status } from './types'
+import { addDays, hasSecondDate, today, uid } from './lib/format'
+import { LANGUAGES } from './lib/i18n'
+import type { Preset } from './lib/presets'
 
 export const emptyParty = (): Party => ({ name: '', email: '', phone: '', address: '', taxId: '' })
 
@@ -10,6 +12,7 @@ const defaultProfile = (): Profile => ({
   logo: '',
   currency: guessCurrency(),
   locale: guessLocale(),
+  language: guessLanguage(),
   template: 'modern',
   accent: '#0f766e',
   taxLabel: 'Tax',
@@ -18,9 +21,44 @@ const defaultProfile = (): Profile => ({
   notes: 'Thank you for your business!',
   terms: '',
   payment: '',
-  prefixes: { invoice: 'INV-', quote: 'QUO-', receipt: 'REC-', credit: 'CRN-' },
-  next: { invoice: 1, quote: 1, receipt: 1, credit: 1 },
+  signature: '',
+  signatureName: '',
+  prefixes: { ...DEFAULT_PREFIXES },
+  next: { invoice: 1, quote: 1, estimate: 1, proforma: 1, receipt: 1, credit: 1, po: 1 },
 })
+
+const DEFAULT_PREFIXES: Record<DocType, string> = {
+  invoice: 'INV-', quote: 'QUO-', estimate: 'EST-', proforma: 'PRO-', receipt: 'REC-', credit: 'CRN-', po: 'PO-',
+}
+
+function guessLanguage(): LangId {
+  const l = (typeof navigator !== 'undefined' ? navigator.language : 'en').slice(0, 2)
+  return (LANGUAGES.find((x) => x.id === l)?.id ?? 'en') as LangId
+}
+
+/** Second date (due / valid until / delivery) offset for a new document. */
+const secondDateDays = (type: DocType, dueDays: number) =>
+  type === 'invoice' ? dueDays : type === 'po' ? 14 : 30
+
+/** Fills in fields added in later versions so older saved data keeps working. */
+export function normalizeDoc(d: Partial<Doc>): Doc {
+  const defaults: Pick<Doc, 'language' | 'columns' | 'signature' | 'signatureName'> = {
+    language: 'en',
+    columns: 'standard',
+    signature: '',
+    signatureName: '',
+  }
+  return { ...defaults, ...d } as Doc
+}
+export function normalizeProfile(p: Partial<Profile> | undefined): Profile {
+  const base = defaultProfile()
+  return {
+    ...base,
+    ...(p ?? {}),
+    prefixes: { ...base.prefixes, ...(p?.prefixes ?? {}) },
+    next: { ...base.next, ...(p?.next ?? {}) },
+  }
+}
 
 function guessLocale() {
   const l = typeof navigator !== 'undefined' ? navigator.language : 'en-US'
@@ -46,7 +84,10 @@ interface State {
   clients: Client[]
   catalog: CatalogItem[]
   dark: boolean
+  welcomeDismissed: boolean
+  dismissWelcome: () => void
   newDoc: (type?: DocType, base?: Partial<Doc>) => string
+  applyPreset: (p: Preset) => string
   updateDoc: (id: string, patch: Partial<Doc>) => void
   deleteDoc: (id: string) => void
   duplicateDoc: (id: string) => string | null
@@ -71,7 +112,9 @@ export const useStore = create<State>()(
       profile: defaultProfile(),
       clients: [],
       catalog: [],
-      dark: false,
+      dark: typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
+      welcomeDismissed: false,
+      dismissWelcome: () => set({ welcomeDismissed: true }),
 
       newDoc: (type = 'invoice', base = {}) => {
         const p = get().profile
@@ -82,9 +125,11 @@ export const useStore = create<State>()(
           number: formatNumber(p, type),
           status: type === 'receipt' ? 'paid' : 'draft',
           issueDate: issue,
-          dueDate: type === 'receipt' || type === 'credit' ? '' : addDays(issue, type === 'quote' ? 30 : p.dueDays),
+          dueDate: hasSecondDate(type) ? addDays(issue, secondDateDays(type, p.dueDays)) : '',
           currency: p.currency,
           locale: p.locale,
+          language: p.language,
+          columns: 'standard',
           from: { ...p.from },
           to: emptyParty(),
           logo: p.logo,
@@ -98,6 +143,8 @@ export const useStore = create<State>()(
           notes: p.notes,
           terms: p.terms,
           payment: p.payment,
+          signature: p.signature,
+          signatureName: p.signatureName,
           template: p.template,
           accent: p.accent,
           createdAt: Date.now(),
@@ -115,6 +162,18 @@ export const useStore = create<State>()(
         }))
         return doc.id
       },
+
+      applyPreset: (p) =>
+        get().newDoc(p.type, {
+          columns: p.columns,
+          template: p.design,
+          accent: p.accent,
+          items: p.items.map((i) => ({ ...i, id: uid() })),
+          notes: p.notes,
+          terms: p.terms,
+          shipping: p.shipping ?? 0,
+          discount: p.discount ?? 0,
+        }),
 
       updateDoc: (id, patch) =>
         set((s) => ({
@@ -137,7 +196,7 @@ export const useStore = create<State>()(
           status: d.type === 'receipt' ? 'paid' : 'draft',
           amountPaid: 0,
           issueDate: issue,
-          dueDate: d.dueDate ? addDays(issue, get().profile.dueDays) : '',
+          dueDate: hasSecondDate(d.type) ? addDays(issue, secondDateDays(d.type, get().profile.dueDays)) : '',
           createdAt: Date.now(),
         })
       },
@@ -152,7 +211,7 @@ export const useStore = create<State>()(
           status: type === 'receipt' ? 'paid' : 'draft',
           amountPaid: 0,
           issueDate: issue,
-          dueDate: type === 'invoice' ? addDays(issue, get().profile.dueDays) : type === 'quote' ? addDays(issue, 30) : '',
+          dueDate: hasSecondDate(type) ? addDays(issue, secondDateDays(type, get().profile.dueDays)) : '',
           createdAt: Date.now(),
         })
       },
@@ -193,10 +252,10 @@ export const useStore = create<State>()(
         const d = data as Partial<State>
         if (!d || typeof d !== 'object' || !Array.isArray(d.docs)) return false
         set({
-          docs: d.docs,
+          docs: d.docs.map(normalizeDoc),
           clients: Array.isArray(d.clients) ? d.clients : [],
           catalog: Array.isArray(d.catalog) ? d.catalog : [],
-          profile: { ...defaultProfile(), ...(d.profile ?? {}) },
+          profile: normalizeProfile(d.profile),
           currentId: d.docs[0]?.id ?? null,
         })
         return true
@@ -205,6 +264,20 @@ export const useStore = create<State>()(
       resetAll: () =>
         set({ docs: [], clients: [], catalog: [], profile: defaultProfile(), currentId: null }),
     }),
-    { name: 'invoicealley', version: 1 },
+    {
+      name: 'invoicealley',
+      version: 2,
+      migrate: (persisted) => {
+        const s = (persisted ?? {}) as Partial<State>
+        return {
+          ...s,
+          docs: Array.isArray(s.docs) ? s.docs.map(normalizeDoc) : [],
+          profile: normalizeProfile(s.profile),
+        } as State
+      },
+      onRehydrateStorage: () => (state) => {
+        if (state) document.documentElement.classList.toggle('dark', state.dark)
+      },
+    },
   ),
 )

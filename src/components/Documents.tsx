@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CheckCircle2, Copy, Download, FileText, MoreHorizontal, Search, Send, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
-import { docLabel, effectiveStatus, fmtDate, money, today, totals, DOC_TYPES } from '../lib/format'
+import { docLabel, effectiveStatus, fmtDate, isOffer, money, today, totals, DOC_TYPES } from '../lib/format'
 import { downloadFile } from '../lib/pdf'
 import { Menu, MenuItem, StatusBadge, toast } from './ui'
 import type { DocType } from '../types'
@@ -115,7 +115,7 @@ export default function Documents({ onOpen }: { onOpen: (id: string) => void }) 
                     className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white sm:flex"
                     style={{ background: d.accent }}
                   >
-                    {docLabel(d.type).slice(0, 3).toUpperCase()}
+                    {d.type === 'po' ? 'PO' : docLabel(d.type).slice(0, 3).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium text-stone-900 dark:text-white">{d.to.name || 'Untitled client'}</span>
@@ -126,7 +126,7 @@ export default function Documents({ onOpen }: { onOpen: (id: string) => void }) 
                   </span>
                   <span className="text-right">
                     <span className="block font-semibold tabular-nums text-stone-900 dark:text-white">{money(t.total, d.currency, d.locale)}</span>
-                    <StatusBadge status={s} label={d.type === 'quote' && s === 'paid' ? 'accepted' : undefined} />
+                    <StatusBadge status={s} label={isOffer(d.type) && s === 'paid' ? 'accepted' : undefined} />
                   </span>
                 </button>
                 <Menu
@@ -140,7 +140,7 @@ export default function Documents({ onOpen }: { onOpen: (id: string) => void }) 
                     <>
                       {d.type !== 'receipt' && s !== 'paid' && (
                         <MenuItem onClick={() => (setStatus(d.id, 'paid'), close(), toast('Marked as paid'))}>
-                          <CheckCircle2 size={16} /> Mark as {d.type === 'quote' ? 'accepted' : 'paid'}
+                          <CheckCircle2 size={16} /> Mark as {isOffer(d.type) ? 'accepted' : 'paid'}
                         </MenuItem>
                       )}
                       {d.status === 'draft' && d.type !== 'receipt' && (
@@ -148,7 +148,7 @@ export default function Documents({ onOpen }: { onOpen: (id: string) => void }) 
                           <Send size={16} /> Mark as sent
                         </MenuItem>
                       )}
-                      {d.type === 'quote' && (
+                      {isOffer(d.type) && (
                         <MenuItem onClick={() => { const id = convertDoc(d.id, 'invoice'); close(); if (id) onOpen(id) }}>
                           <FileText size={16} /> Convert to invoice
                         </MenuItem>

@@ -4,8 +4,13 @@
 
 ## Features
 
-- **4 document types:** invoice, quote, receipt and credit note. Turn a quote into an invoice, or an invoice into a receipt, in one click.
-- **4 designs:** Modern, Classic, Minimal and Sidebar, each with any accent color you choose.
+- **20 starter templates:** freelancer, hourly consulting, monthly retainer, tutoring, web & design, photography, day-rate crew, contractor, cleaning, auto repair, product sales, catering, rent, equipment rental, quote, job estimate, proforma, receipt, credit note and purchase order.
+- **7 document types:** invoice, quote, estimate, proforma invoice, receipt, credit note and purchase order. Turn a quote into an invoice, or an invoice into a receipt, in one click.
+- **5 designs:** Modern, Classic, Minimal, Sidebar and Midnight (dark), each with any accent color you choose.
+- **12 languages:** every label on the document is translated (English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Polish, Turkish, Indonesian and Japanese).
+- **Signatures:** draw, type (3 handwriting styles) or upload, with an optional name and title.
+- **Flexible columns:** Qty × Rate, Hours × Hourly rate, Days × Day rate, or Qty × Unit price.
+- **Guides:** a built-in help center explaining every template, design and feature.
 - **Live A4 preview:** download a PDF or print.
 - **Your logo and business details:** save them once as defaults.
 - **Line items:** reorder items, and save common ones to a reusable item library.
@@ -15,7 +20,7 @@
 - **Documents dashboard:** search, filters, paid/sent/overdue status, totals for outstanding, overdue and paid this month, and CSV export.
 - **Automatic numbering:** set your own prefix for each document type (`INV-0001`, `QUO-0001`, …).
 - **Saves as you type:** your work is saved automatically. You can download a backup file and restore it on any device.
-- **Dark mode and phone-friendly layout.**
+- **Dark mode:** follows your device setting automatically, with a one-click switch. Phone-friendly layout.
 - **100% client-side:** no servers, no accounts, no tracking.
 
 ## Run locally
